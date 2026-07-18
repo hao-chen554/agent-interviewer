@@ -1,6 +1,7 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, HTTPException
+from uuid import UUID
 
 from app.api.dependencies import get_interview_repository
 from app.repositories.interview_repository import (
@@ -15,6 +16,7 @@ router = APIRouter(
 )
 
 
+# 创建面试接口
 @router.post(
     "",
     response_model=InterviewSession,
@@ -34,3 +36,26 @@ async def create_interview(
     )
 
     return await repository.save(session)
+
+
+# 查询面试接口
+@router.get(
+    "/{session_id}",
+    response_model=InterviewSession,
+)
+async def get_interview(
+    session_id: UUID,
+    repository: Annotated[
+        InMemoryInterviewRepository,
+        Depends(get_interview_repository),
+    ],
+) -> InterviewSession:
+    session = await repository.get(session_id)
+
+    if session is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="面试会话不存在",
+        )
+
+    return session
