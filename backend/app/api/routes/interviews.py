@@ -18,6 +18,8 @@ from app.schemas.interview import (
     InterviewStatus,
     InterviewTurn,
 )
+from app.schemas.report import InterviewReport
+from app.services.report_service import generate_interview_report
 
 router = APIRouter(
     prefix="/api/v1/interviews",
@@ -186,3 +188,32 @@ async def submit_interview_answer(
         )
 
     return await repository.save(session)
+
+
+# 生成报告接口
+@router.get(
+    "/{session_id}/report",
+    response_model=InterviewReport,
+)
+async def get_interview_report(
+    session_id: UUID,
+    repository: Annotated[
+        InMemoryInterviewRepository,
+        Depends(get_interview_repository),
+    ],
+) -> InterviewReport:
+    session = await repository.get(session_id)
+
+    if session is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="面试会话不存在",
+        )
+
+    if session.status != InterviewStatus.COMPLETED:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="面试尚未完成",
+        )
+
+    return generate_interview_report(session)

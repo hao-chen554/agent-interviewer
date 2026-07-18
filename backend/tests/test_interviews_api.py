@@ -344,3 +344,73 @@ def test_submit_empty_answer_returns_422(
     )
 
     assert response.status_code == 422
+
+
+def test_get_completed_interview_report(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+            "difficulty": "medium",
+            "question_count": 1,
+        },
+    )
+    session_id = create_response.json()["session_id"]
+
+    api_client.post(f"/api/v1/interviews/{session_id}/start")
+
+    api_client.post(
+        f"/api/v1/interviews/{session_id}/answers",
+        json={
+            "answer": "异步编程允许程序在等待 IO 时执行其他任务。",
+        },
+    )
+
+    report_response = api_client.get(f"/api/v1/interviews/{session_id}/report")
+
+    assert report_response.status_code == 200
+
+    report = report_response.json()
+
+    assert report["session_id"] == session_id
+    assert report["target_position"] == "Python Agent 开发实习生"
+    assert report["difficulty"] == "medium"
+    assert report["overall_score"] == 4.0
+    assert report["planned_questions"] == 1
+    assert report["completed_questions"] == 1
+    assert report["strengths"] == ["回答抓住了核心概念"]
+    assert report["weaknesses"] == ["缺少更具体的案例"]
+    assert report["suggestions"] == ["建议补充实际项目中的使用案例"]
+    assert len(report["turns"]) == 1
+
+
+def test_get_report_before_completion_returns_409(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+            "question_count": 2,
+        },
+    )
+    session_id = create_response.json()["session_id"]
+
+    api_client.post(f"/api/v1/interviews/{session_id}/start")
+
+    response = api_client.get(f"/api/v1/interviews/{session_id}/report")
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "面试尚未完成"}
+
+
+def test_get_missing_interview_report_returns_404(
+    api_client: TestClient,
+) -> None:
+    missing_session_id = "550e8400-e29b-41d4-a716-446655440000"
+
+    response = api_client.get(f"/api/v1/interviews/{missing_session_id}/report")
+
+    assert response.status_code == 404
