@@ -1,7 +1,11 @@
 from fastapi import APIRouter
-
+from fastapi.params import Depends
+from typing import Annotated
+from openai import AsyncOpenAI
 from app.schemas.evaluation import EvaluationRequest, EvaluationResponse
-
+from app.services.evaluation_service import evaluate_answer_with_llm
+from app.api.dependencies import get_llm_client
+from app.core.config import Settings, get_settings
 
 router = APIRouter(
     prefix="/api/v1/evaluations",
@@ -12,10 +16,11 @@ router = APIRouter(
 @router.post("", response_model=EvaluationResponse)
 async def evaluate_answer(
     request: EvaluationRequest,
+    client: Annotated[AsyncOpenAI, Depends(get_llm_client)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> EvaluationResponse:
-    return EvaluationResponse(
-        score=3,
-        strengths=["回答抓住了问题的核心概念"],
-        weaknesses=["回答缺少具体示例和更深入的解释"],
-        suggestion="建议补充实际使用场景，并通过示例说明区别。",
+    return await evaluate_answer_with_llm(
+        request=request,
+        client=client,
+        settings=settings,
     )
