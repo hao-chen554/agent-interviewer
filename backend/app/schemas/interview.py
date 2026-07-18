@@ -34,6 +34,19 @@ class InterviewCreateRequest(BaseModel):
     )
 
 
+class QuestionGenerationResponse(BaseModel):
+    content: str = Field(
+        min_length=1,
+        max_length=2000,
+        description="生成的面试问题",
+    )
+    topic: str = Field(
+        min_length=1,
+        max_length=100,
+        description="问题考察的主题",
+    )
+
+
 class InterviewQuestion(BaseModel):
     question_id: UUID = Field(default_factory=uuid4)
     content: str = Field(
