@@ -2,12 +2,14 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from app.api.routes.evaluations import router as evaluations_router
 from app.core.exceptions import ModelResponseError, ModelServiceError
+from app.api.routes.interviews import router as interviews_router
 
 app = FastAPI(
     title="Agent Interviewer API", description="AI 模拟面试后端服务", version="0.1.0"
 )
 
 app.include_router(evaluations_router)
+app.include_router(interviews_router)
 
 
 @app.exception_handler(ModelResponseError)
