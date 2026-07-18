@@ -71,6 +71,14 @@ class InterviewTurn(BaseModel):
     evaluation: EvaluationResponse
 
 
+class InterviewAnswerRequest(BaseModel):
+    answer: str = Field(
+        min_length=1,
+        max_length=5000,
+        description="候选人对当前问题的回答",
+    )
+
+
 class InterviewSession(BaseModel):
     session_id: UUID = Field(default_factory=uuid4)
     target_position: str

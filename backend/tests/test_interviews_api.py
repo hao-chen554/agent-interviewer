@@ -14,6 +14,24 @@ from app.repositories.interview_repository import (
 )
 
 
+def create_model_response(
+    payload: dict[str, object],
+) -> MagicMock:
+    message = MagicMock()
+    message.content = json.dumps(
+        payload,
+        ensure_ascii=False,
+    )
+
+    choice = MagicMock()
+    choice.message = message
+
+    response = MagicMock()
+    response.choices = [choice]
+
+    return response
+
+
 @pytest.fixture
 def api_client() -> Iterator[TestClient]:
     repository = InMemoryInterviewRepository()
@@ -23,24 +41,46 @@ def api_client() -> Iterator[TestClient]:
         llm_model="deepseek-v4-flash",
     )
 
-    message = MagicMock()
-    message.content = json.dumps(
+    question_payloads = [
         {
             "content": "请解释 Python 中的异步编程模型。",
             "topic": "Python 异步编程",
         },
-        ensure_ascii=False,
-    )
+        {
+            "content": "请说明 Agent 中工具调用的基本流程。",
+            "topic": "Agent 工具调用",
+        },
+    ]
+    question_index = 0
 
-    choice = MagicMock()
-    choice.message = message
+    async def fake_create(**kwargs):
+        nonlocal question_index
 
-    model_response = MagicMock()
-    model_response.choices = [choice]
+        messages = kwargs["messages"]
+        system_content = messages[0]["content"]
+
+        if '"score"' in system_content:
+            return create_model_response(
+                {
+                    "score": 4,
+                    "strengths": ["回答抓住了核心概念"],
+                    "weaknesses": ["缺少更具体的案例"],
+                    "suggestion": "建议补充实际项目中的使用案例",
+                }
+            )
+
+        payload_index = min(
+            question_index,
+            len(question_payloads) - 1,
+        )
+        payload = question_payloads[payload_index]
+        question_index += 1
+
+        return create_model_response(payload)
 
     fake_llm_client = MagicMock()
     fake_llm_client.chat.completions.create = AsyncMock(
-        return_value=model_response,
+        side_effect=fake_create,
     )
 
     app.dependency_overrides[get_interview_repository] = lambda: repository
@@ -190,3 +230,117 @@ def test_start_interview_twice_returns_409(
     assert first_response.status_code == 200
     assert second_response.status_code == 409
     assert second_response.json() == {"detail": "面试已经开始或完成"}
+
+
+def test_submit_answer_saves_turn_and_generates_next_question(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+            "question_count": 2,
+        },
+    )
+    session_id = create_response.json()["session_id"]
+
+    api_client.post(f"/api/v1/interviews/{session_id}/start")
+
+    answer_response = api_client.post(
+        f"/api/v1/interviews/{session_id}/answers",
+        json={
+            "answer": "异步编程允许程序等待 IO 时执行其他任务。",
+        },
+    )
+
+    assert answer_response.status_code == 200
+
+    response_data = answer_response.json()
+
+    assert response_data["status"] == "in_progress"
+    assert len(response_data["turns"]) == 1
+    assert (
+        response_data["turns"][0]["answer"]
+        == "异步编程允许程序等待 IO 时执行其他任务。"
+    )
+    assert response_data["turns"][0]["evaluation"]["score"] == 4
+    assert response_data["current_question"] is not None
+    assert (
+        response_data["current_question"]["content"]
+        == "请说明 Agent 中工具调用的基本流程。"
+    )
+
+
+def test_submit_final_answer_completes_interview(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+            "question_count": 1,
+        },
+    )
+    session_id = create_response.json()["session_id"]
+
+    api_client.post(f"/api/v1/interviews/{session_id}/start")
+
+    answer_response = api_client.post(
+        f"/api/v1/interviews/{session_id}/answers",
+        json={
+            "answer": "异步编程适合处理大量 IO 等待任务。",
+        },
+    )
+
+    assert answer_response.status_code == 200
+
+    response_data = answer_response.json()
+
+    assert response_data["status"] == "completed"
+    assert response_data["current_question"] is None
+    assert len(response_data["turns"]) == 1
+
+
+def test_submit_answer_before_start_returns_409(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+        },
+    )
+    session_id = create_response.json()["session_id"]
+
+    response = api_client.post(
+        f"/api/v1/interviews/{session_id}/answers",
+        json={
+            "answer": "这是一个尚未开始的面试。",
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "面试尚未开始或已经完成"}
+
+
+def test_submit_empty_answer_returns_422(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+        },
+    )
+    session_id = create_response.json()["session_id"]
+
+    api_client.post(f"/api/v1/interviews/{session_id}/start")
+
+    response = api_client.post(
+        f"/api/v1/interviews/{session_id}/answers",
+        json={
+            "answer": "",
+        },
+    )
+
+    assert response.status_code == 422
