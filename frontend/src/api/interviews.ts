@@ -23,6 +23,14 @@ export function createInterview(
     );
 }
 
+export function getInterview(
+  sessionId: string,
+): Promise<InterviewSession> {
+  return apiRequest<InterviewSession>(
+    `/api/v1/interviews/${sessionId}`,
+  );
+}
+
 export function startInterview(
     sessionId: string,
 ): Promise<InterviewSession> {
