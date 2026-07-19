@@ -1,0 +1,45 @@
+export type InterviewDifficulty =
+  | "easy"
+  | "medium"
+  | "hard";
+
+export type InterviewStatus =
+  | "created"
+  | "in_progress"
+  | "completed";
+
+export interface Evaluation {
+  score: number;
+  strengths: string[];
+  weaknesses: string[];
+  suggestion: string;
+}
+
+export interface InterviewQuestion {
+  question_id: string;
+  content: string;
+  topic: string;
+}
+
+export interface InterviewTurn {
+  question: InterviewQuestion;
+  answer: string;
+  evaluation: Evaluation;
+}
+
+export interface InterviewSession {
+  session_id: string;
+  target_position: string;
+  difficulty: InterviewDifficulty;
+  question_count: number;
+  status: InterviewStatus;
+  current_question: InterviewQuestion | null;
+  turns: InterviewTurn[];
+  created_at: string;
+}
+
+export interface CreateInterviewInput {
+  target_position: string;
+  difficulty: InterviewDifficulty;
+  question_count: number;
+}
