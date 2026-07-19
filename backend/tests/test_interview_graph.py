@@ -14,12 +14,14 @@ from app.workflows.interview_graph import (
     interview_graph,
 )
 
+
 def create_graph_config(session: InterviewSession) -> dict:
     return {
-        "configurable" : {
+        "configurable": {
             "thread_id": str(session.session_id),
         }
     }
+
 
 def create_model_response(
     payload: dict[str, object],
@@ -96,7 +98,7 @@ def test_created_session_generates_question() -> None:
                 "session": session,
             },
             context=context,
-            config=create_graph_config(session)
+            config=create_graph_config(session),
         )
     )
 
@@ -219,6 +221,7 @@ def test_completed_session_remains_completed() -> None:
 
     assert result["next_action"] == "complete"
     assert result["session"] == session
+
 
 def test_graph_saves_checkpoint() -> None:
     session = create_session(InterviewStatus.CREATED)

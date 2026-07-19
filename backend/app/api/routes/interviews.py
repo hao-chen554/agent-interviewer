@@ -72,6 +72,30 @@ async def create_interview(
     return await repository.save(session)
 
 
+@router.get(
+    "",
+    response_model=list[InterviewSession],
+)
+async def list_interviews(
+    repository: Annotated[
+        InterviewRepository,
+        Depends(get_interview_repository),
+    ],
+    limit: Annotated[
+        int,
+        Query(ge=1, le=100),
+    ] = 20,
+    offset: Annotated[
+        int,
+        Query(ge=0),
+    ] = 0,
+) -> list[InterviewSession]:
+    return await repository.list_recent(
+        limit=limit,
+        offset=offset,
+    )
+
+
 # 查询面试接口
 @router.get(
     "/{session_id}",
@@ -220,6 +244,7 @@ async def submit_interview_answer(
 
     return await repository.save(updated_session)
 
+
 @router.post(
     "/{session_id}/answers/stream",
     response_class=EventSourceResponse,
@@ -315,6 +340,7 @@ async def get_interview_report(
         )
 
     return generate_interview_report(session)
+
 
 @router.get(
     "/{session_id}/workflow-state",

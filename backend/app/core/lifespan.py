@@ -17,9 +17,7 @@ async def lifespan(
     try:
         yield
     finally:
-        checkpoint_pool: AsyncConnectionPool | None = (
-            app.state.checkpoint_pool
-        )
+        checkpoint_pool: AsyncConnectionPool | None = app.state.checkpoint_pool
 
         if checkpoint_pool is not None:
             await checkpoint_pool.close()

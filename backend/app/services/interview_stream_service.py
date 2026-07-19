@@ -106,9 +106,7 @@ async def stream_interview_answer(
                 next_action = None
 
                 if isinstance(node_update, dict):
-                    possible_next_action = node_update.get(
-                        "next_action"
-                    )
+                    possible_next_action = node_update.get("next_action")
 
                     if isinstance(possible_next_action, str):
                         next_action = possible_next_action
@@ -121,12 +119,8 @@ async def stream_interview_answer(
                     data={
                         "node": node_name,
                         "next_action": next_action,
-                        "interview_status": (
-                            latest_session.status.value
-                        ),
-                        "completed_questions": len(
-                            latest_session.turns
-                        ),
+                        "interview_status": (latest_session.status.value),
+                        "completed_questions": len(latest_session.turns),
                     },
                 )
 
@@ -155,9 +149,7 @@ async def stream_interview_answer(
             },
         )
     except Exception:
-        logger.exception(
-            "Unexpected error while streaming interview workflow"
-        )
+        logger.exception("Unexpected error while streaming interview workflow")
 
         event_id += 1
 

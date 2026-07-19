@@ -31,6 +31,20 @@ export function getInterview(
   );
 }
 
+export function listInterviews(
+  limit = 20,
+  offset = 0,
+): Promise<InterviewSession[]> {
+  const searchParams = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+
+  return apiRequest<InterviewSession[]>(
+    `/api/v1/interviews?${searchParams.toString()}`,
+  );
+}
+
 export function startInterview(
     sessionId: string,
 ): Promise<InterviewSession> {

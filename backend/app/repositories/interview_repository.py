@@ -4,18 +4,24 @@ from uuid import UUID
 from app.schemas.interview import InterviewSession
 from typing import Protocol
 
+
 class InterviewRepository(Protocol):
     async def save(
         self,
         session: InterviewSession,
-    ) -> InterviewSession:
-        ...
+    ) -> InterviewSession: ...
 
     async def get(
         self,
         session_id: UUID,
-    ) -> InterviewSession | None:
-        ...
+    ) -> InterviewSession | None: ...
+
+    async def list_recent(
+        self,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> list[InterviewSession]: ...
+
 
 class InMemoryInterviewRepository:
     def __init__(self) -> None:
@@ -43,3 +49,19 @@ class InMemoryInterviewRepository:
             return None
 
         return session.model_copy(deep=True)
+
+    async def list_recent(
+        self,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> list[InterviewSession]:
+        async with self._lock:
+            sorted_sessions = sorted(
+                self._sessions.values(),
+                key=lambda session: session.created_at,
+                reverse=True,
+            )
+
+            sessions = sorted_sessions[offset : offset + limit]
+
+            return [session.model_copy(deep=True) for session in sessions]

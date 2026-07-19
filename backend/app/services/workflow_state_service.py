@@ -55,13 +55,9 @@ def create_checkpoint_response(
         step=step if isinstance(step, int) else None,
         next_nodes=list(snapshot.next),
         interview_status=(
-            interview_session.status
-            if interview_session is not None
-            else None
+            interview_session.status if interview_session is not None else None
         ),
         completed_questions=(
-            len(interview_session.turns)
-            if interview_session is not None
-            else 0
+            len(interview_session.turns) if interview_session is not None else 0
         ),
     )

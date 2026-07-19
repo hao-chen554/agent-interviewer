@@ -18,8 +18,8 @@ app.include_router(interviews_router)
 
 @app.exception_handler(ModelResponseError)
 async def handle_model_response_error(
-        _request: Request,
-        exc: ModelResponseError,
+    _request: Request,
+    exc: ModelResponseError,
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status.HTTP_502_BAD_GATEWAY,
@@ -31,8 +31,8 @@ async def handle_model_response_error(
 
 @app.exception_handler(ModelServiceError)
 async def handle_model_service_error(
-        _request: Request,
-        exc: ModelServiceError,
+    _request: Request,
+    exc: ModelServiceError,
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

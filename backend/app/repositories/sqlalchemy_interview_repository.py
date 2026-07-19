@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.interview import InterviewSessionModel
@@ -28,10 +29,7 @@ class SQLAlchemyInterviewRepository:
             else None
         )
 
-        turns = [
-            turn.model_dump(mode="json")
-            for turn in session.turns
-        ]
+        turns = [turn.model_dump(mode="json") for turn in session.turns]
 
         if record is None:
             record = InterviewSessionModel(
@@ -77,6 +75,24 @@ class SQLAlchemyInterviewRepository:
             return None
 
         return self._to_domain(record)
+
+    async def list_recent(
+        self,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> list[InterviewSession]:
+        statement = (
+            select(InterviewSessionModel)
+            .order_by(InterviewSessionModel.created_at.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+
+        result = await self._database_session.execute(statement)
+
+        records = result.scalars().all()
+
+        return [self._to_domain(record) for record in records]
 
     @staticmethod
     def _to_domain(

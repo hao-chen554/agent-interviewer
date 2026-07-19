@@ -40,10 +40,9 @@ def include_name(
     type_,
     parent_names,
 ) -> bool:
-    return not (
-        type_ == "table"
-        and name in LANGGRAPH_CHECKPOINT_TABLES
-    )
+    return not (type_ == "table" and name in LANGGRAPH_CHECKPOINT_TABLES)
+
+
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")

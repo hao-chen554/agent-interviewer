@@ -1,6 +1,7 @@
 from app.models.interview import InterviewSessionModel
 from sqlalchemy.dialects.postgresql import JSONB
 
+
 def test_interview_session_model_table_definition() -> None:
     table = InterviewSessionModel.__table__
 

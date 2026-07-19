@@ -52,10 +52,7 @@ def test_create_checkpoint_response() -> None:
     assert response.source == "loop"
     assert response.step == 2
     assert response.next_nodes == ["evaluate_answer"]
-    assert (
-        response.interview_status
-        == InterviewStatus.IN_PROGRESS
-    )
+    assert response.interview_status == InterviewStatus.IN_PROGRESS
     assert response.completed_questions == 0
 
 

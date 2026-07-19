@@ -24,10 +24,7 @@ from app.schemas.interview import (
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL",
-    (
-        "postgresql+asyncpg://postgres:postgres"
-        "@localhost:5433/agent_interviewer_test"
-    ),
+    ("postgresql+asyncpg://postgres:postgres@localhost:5433/agent_interviewer_test"),
 )
 
 pytestmark = [
@@ -112,8 +109,7 @@ def test_repository_round_trip_with_postgresql() -> None:
             async with session_factory() as database_session:
                 await database_session.execute(
                     delete(InterviewSessionModel).where(
-                        InterviewSessionModel.session_id
-                        == interview.session_id
+                        InterviewSessionModel.session_id == interview.session_id
                     )
                 )
                 await database_session.commit()

@@ -2,11 +2,11 @@ import {
   useEffect,
   useState,
 } from "react";
-
 import { getInterview } from "./api/interviews";
 import { ApiError } from "./api/client";
 
 import CreateInterviewForm from "./components/CreateInterviewForm";
+import InterviewHistoryPanel from "./components/InterviewHistoryPanel";
 import InterviewSessionPanel from "./components/InterviewSessionPanel";
 
 import type { InterviewSession } from "./types/interview";
@@ -289,6 +289,9 @@ function App() {
               onCreated={
                 handleSessionChange
               }
+            />
+            <InterviewHistoryPanel
+              onSelect={handleSessionChange}
             />
           </>
         )}

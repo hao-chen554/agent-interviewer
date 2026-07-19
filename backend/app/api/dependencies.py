@@ -42,6 +42,7 @@ def get_interview_repository(
 ) -> InterviewRepository:
     return SQLAlchemyInterviewRepository(database_session)
 
+
 async def get_interview_graph(
     request: Request,
     settings: Annotated[

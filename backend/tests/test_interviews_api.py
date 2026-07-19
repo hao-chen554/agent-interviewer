@@ -121,6 +121,57 @@ def test_create_interview(api_client: TestClient) -> None:
     assert response_data["turns"] == []
 
 
+def test_list_interviews(
+    api_client: TestClient,
+) -> None:
+    first_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+            "difficulty": "medium",
+            "question_count": 5,
+        },
+    )
+
+    second_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "LLM 应用开发实习生",
+            "difficulty": "hard",
+            "question_count": 3,
+        },
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 201
+
+    response = api_client.get(
+        "/api/v1/interviews",
+        params={"limit": 1},
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    assert len(response_data) == 1
+    assert response_data[0]["session_id"] in {
+        first_response.json()["session_id"],
+        second_response.json()["session_id"],
+    }
+
+
+def test_list_interviews_rejects_invalid_limit(
+    api_client: TestClient,
+) -> None:
+    response = api_client.get(
+        "/api/v1/interviews",
+        params={"limit": 0},
+    )
+
+    assert response.status_code == 422
+
+
 def test_create_interview_rejects_invalid_question_count(
     api_client: TestClient,
 ) -> None:
@@ -130,6 +181,66 @@ def test_create_interview_rejects_invalid_question_count(
             "target_position": "Python Agent 开发实习生",
             "difficulty": "medium",
             "question_count": 0,
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_list_interviews_supports_offset(
+    api_client: TestClient,
+) -> None:
+    for position in [
+        "Python Agent 开发实习生",
+        "LLM 应用开发实习生",
+        "AI 平台开发实习生",
+    ]:
+        create_response = api_client.post(
+            "/api/v1/interviews",
+            json={
+                "target_position": position,
+                "difficulty": "medium",
+                "question_count": 5,
+            },
+        )
+
+        assert create_response.status_code == 201
+
+    all_response = api_client.get(
+        "/api/v1/interviews",
+        params={
+            "limit": 3,
+            "offset": 0,
+        },
+    )
+
+    page_response = api_client.get(
+        "/api/v1/interviews",
+        params={
+            "limit": 1,
+            "offset": 1,
+        },
+    )
+
+    assert all_response.status_code == 200
+    assert page_response.status_code == 200
+
+    all_sessions = all_response.json()
+    page_sessions = page_response.json()
+
+    assert len(all_sessions) == 3
+    assert len(page_sessions) == 1
+    assert page_sessions[0] == all_sessions[1]
+
+
+def test_list_interviews_rejects_invalid_offset(
+    api_client: TestClient,
+) -> None:
+    response = api_client.get(
+        "/api/v1/interviews",
+        params={
+            "limit": 10,
+            "offset": -1,
         },
     )
 
@@ -419,6 +530,7 @@ def test_get_missing_interview_report_returns_404(
 
     assert response.status_code == 404
 
+
 def test_get_workflow_state_before_start(
     api_client: TestClient,
 ) -> None:
@@ -431,9 +543,7 @@ def test_get_workflow_state_before_start(
 
     session_id = create_response.json()["session_id"]
 
-    response = api_client.get(
-        f"/api/v1/interviews/{session_id}/workflow-state"
-    )
+    response = api_client.get(f"/api/v1/interviews/{session_id}/workflow-state")
 
     assert response.status_code == 200
 
@@ -456,15 +566,11 @@ def test_get_workflow_state_after_start(
 
     session_id = create_response.json()["session_id"]
 
-    start_response = api_client.post(
-        f"/api/v1/interviews/{session_id}/start"
-    )
+    start_response = api_client.post(f"/api/v1/interviews/{session_id}/start")
 
     assert start_response.status_code == 200
 
-    response = api_client.get(
-        f"/api/v1/interviews/{session_id}/workflow-state"
-    )
+    response = api_client.get(f"/api/v1/interviews/{session_id}/workflow-state")
 
     assert response.status_code == 200
 
@@ -476,24 +582,16 @@ def test_get_workflow_state_after_start(
         response_data["latest"]["checkpoint_id"]
         == response_data["history"][0]["checkpoint_id"]
     )
-    assert (
-        response_data["latest"]["interview_status"]
-        == "in_progress"
-    )
+    assert response_data["latest"]["interview_status"] == "in_progress"
 
 
 def test_get_missing_workflow_state_returns_404(
     api_client: TestClient,
 ) -> None:
-    missing_session_id = (
-        "550e8400-e29b-41d4-a716-446655440000"
-    )
+    missing_session_id = "550e8400-e29b-41d4-a716-446655440000"
 
     response = api_client.get(
-        (
-            f"/api/v1/interviews/{missing_session_id}"
-            "/workflow-state"
-        )
+        (f"/api/v1/interviews/{missing_session_id}/workflow-state")
     )
 
     assert response.status_code == 404
@@ -512,13 +610,11 @@ def test_workflow_state_rejects_invalid_limit(
     session_id = create_response.json()["session_id"]
 
     response = api_client.get(
-        (
-            f"/api/v1/interviews/{session_id}"
-            "/workflow-state?history_limit=0"
-        )
+        (f"/api/v1/interviews/{session_id}/workflow-state?history_limit=0")
     )
 
     assert response.status_code == 422
+
 
 def test_stream_answer_emits_workflow_events(
     api_client: TestClient,
@@ -533,9 +629,7 @@ def test_stream_answer_emits_workflow_events(
 
     session_id = create_response.json()["session_id"]
 
-    start_response = api_client.post(
-        f"/api/v1/interviews/{session_id}/start"
-    )
+    start_response = api_client.post(f"/api/v1/interviews/{session_id}/start")
 
     assert start_response.status_code == 200
 
@@ -549,17 +643,13 @@ def test_stream_answer_emits_workflow_events(
         response_body = "".join(response.iter_text())
 
     assert response.status_code == 200
-    assert response.headers["content-type"].startswith(
-        "text/event-stream"
-    )
+    assert response.headers["content-type"].startswith("text/event-stream")
     assert "event: workflow_started" in response_body
     assert "event: node_completed" in response_body
     assert "event: workflow_completed" in response_body
     assert "event: workflow_error" not in response_body
 
-    get_response = api_client.get(
-        f"/api/v1/interviews/{session_id}"
-    )
+    get_response = api_client.get(f"/api/v1/interviews/{session_id}")
 
     assert get_response.status_code == 200
     assert len(get_response.json()["turns"]) == 1
@@ -590,15 +680,10 @@ def test_stream_answer_before_start_returns_409(
 def test_stream_answer_for_missing_session_returns_404(
     api_client: TestClient,
 ) -> None:
-    missing_session_id = (
-        "550e8400-e29b-41d4-a716-446655440000"
-    )
+    missing_session_id = "550e8400-e29b-41d4-a716-446655440000"
 
     response = api_client.post(
-        (
-            f"/api/v1/interviews/{missing_session_id}"
-            "/answers/stream"
-        ),
+        (f"/api/v1/interviews/{missing_session_id}/answers/stream"),
         json={
             "answer": "这是一个回答。",
         },

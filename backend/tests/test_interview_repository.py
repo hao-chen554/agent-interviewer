@@ -1,4 +1,5 @@
 import asyncio
+from datetime import timedelta
 from uuid import uuid4
 
 from app.repositories.interview_repository import (
@@ -62,5 +63,52 @@ def test_loaded_session_changes_are_not_saved_automatically() -> None:
 
         assert loaded_again is not None
         assert loaded_again.status == InterviewStatus.CREATED
+
+    asyncio.run(run_test())
+
+
+def test_list_recent_interview_sessions() -> None:
+    async def run_test() -> None:
+        repository = InMemoryInterviewRepository()
+
+        first_session = create_test_session()
+        second_session = create_test_session()
+
+        second_session.created_at = first_session.created_at + timedelta(seconds=1)
+
+        await repository.save(first_session)
+        await repository.save(second_session)
+
+        sessions = await repository.list_recent(limit=1)
+
+        assert len(sessions) == 1
+        assert sessions[0].session_id == second_session.session_id
+
+    asyncio.run(run_test())
+
+
+def test_list_recent_supports_offset() -> None:
+    async def run_test() -> None:
+        repository = InMemoryInterviewRepository()
+
+        first_session = create_test_session()
+        second_session = create_test_session()
+        third_session = create_test_session()
+
+        second_session.created_at = first_session.created_at + timedelta(seconds=1)
+
+        third_session.created_at = first_session.created_at + timedelta(seconds=2)
+
+        await repository.save(first_session)
+        await repository.save(second_session)
+        await repository.save(third_session)
+
+        sessions = await repository.list_recent(
+            limit=1,
+            offset=1,
+        )
+
+        assert len(sessions) == 1
+        assert sessions[0].session_id == second_session.session_id
 
     asyncio.run(run_test())

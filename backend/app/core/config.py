@@ -10,8 +10,7 @@ class Settings(BaseSettings):
     llm_model: str
 
     database_url: str = (
-        "postgresql+asyncpg://postgres:postgres"
-        "@localhost:5432/agent_interviewer"
+        "postgresql+asyncpg://postgres:postgres@localhost:5432/agent_interviewer"
     )
 
     checkpoint_database_url: str = (
