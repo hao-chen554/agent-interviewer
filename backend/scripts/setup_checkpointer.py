@@ -1,5 +1,5 @@
 import asyncio
-import selectors
+from app.core.event_loop import create_selector_event_loop
 
 from langgraph.checkpoint.postgres.aio import (
     AsyncPostgresSaver,
@@ -17,12 +17,6 @@ async def setup_checkpointer() -> None:
         await checkpointer.setup()
 
     print("LangGraph checkpoint tables are ready.")
-
-
-def create_selector_event_loop() -> asyncio.AbstractEventLoop:
-    return asyncio.SelectorEventLoop(
-        selectors.SelectSelector(),
-    )
 
 
 if __name__ == "__main__":

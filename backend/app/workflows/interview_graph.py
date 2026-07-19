@@ -14,8 +14,8 @@ from app.schemas.interview import (
 )
 from app.services.evaluation_service import evaluate_answer_with_llm
 from app.services.question_service import generate_interview_question
-
-interview_checkpointer = InMemorySaver()
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.graph.state import CompiledStateGraph
 
 NextAction = Literal[
     "generate_question",
@@ -145,7 +145,9 @@ def route_after_evaluation(
     return "generate_question"
 
 
-def build_interview_graph():
+def build_interview_graph(
+    checkpointer: BaseCheckpointSaver | None = None,
+) -> CompiledStateGraph:
     builder = StateGraph(
         InterviewGraphState,
         context_schema=InterviewGraphContext,
@@ -194,7 +196,9 @@ def build_interview_graph():
         },
     )
 
-    return builder.compile(checkpointer=interview_checkpointer)
+    return builder.compile(checkpointer=checkpointer)
 
 
-interview_graph = build_interview_graph()
+interview_graph = build_interview_graph(
+    checkpointer=InMemorySaver(),
+)

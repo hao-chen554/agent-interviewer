@@ -1,17 +1,20 @@
 from collections.abc import Iterator
 from uuid import UUID
 import json
+from app.api.dependencies import (
+    get_interview_graph,
+    get_interview_repository,
+    get_llm_client,
+)
 from unittest.mock import AsyncMock, MagicMock
-from app.api.dependencies import get_llm_client
 from app.core.config import Settings, get_settings
 import pytest
 from fastapi.testclient import TestClient
-
-from app.api.dependencies import get_interview_repository
 from app.main import app
 from app.repositories.interview_repository import (
     InMemoryInterviewRepository,
 )
+from app.workflows.interview_graph import interview_graph
 
 
 def create_model_response(
@@ -86,6 +89,7 @@ def api_client() -> Iterator[TestClient]:
     app.dependency_overrides[get_interview_repository] = lambda: repository
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_llm_client] = lambda: fake_llm_client
+    app.dependency_overrides[get_interview_graph] = lambda: interview_graph
 
     try:
         with TestClient(app) as client:

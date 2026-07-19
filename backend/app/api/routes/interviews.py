@@ -3,16 +3,19 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status, HTTPException
 from uuid import UUID
 from openai import AsyncOpenAI
-from app.api.dependencies import get_interview_repository, get_llm_client
+from app.api.dependencies import (
+    get_interview_graph,
+    get_interview_repository,
+    get_llm_client,
+)
+from langgraph.graph.state import CompiledStateGraph
 from app.core.config import Settings, get_settings
-
 from app.repositories.interview_repository import (
     InterviewRepository,
 )
 
 from app.workflows.interview_graph import (
     InterviewGraphContext,
-    interview_graph,
 )
 
 from app.schemas.interview import (
@@ -94,6 +97,10 @@ async def start_interview(
         Settings,
         Depends(get_settings),
     ],
+    graph: Annotated[
+        CompiledStateGraph,
+        Depends(get_interview_graph),
+    ],
 ) -> InterviewSession:
     session = await repository.get(session_id)
 
@@ -115,7 +122,7 @@ async def start_interview(
         }
     }
 
-    graph_result = await interview_graph.ainvoke(
+    graph_result = await graph.ainvoke(
         {"session": session},
         config=graph_config,
         context=InterviewGraphContext(
@@ -149,6 +156,10 @@ async def submit_interview_answer(
         Settings,
         Depends(get_settings),
     ],
+    graph: Annotated[
+        CompiledStateGraph,
+        Depends(get_interview_graph),
+    ],
 ) -> InterviewSession:
     session = await repository.get(session_id)
 
@@ -176,7 +187,7 @@ async def submit_interview_answer(
         }
     }
 
-    graph_result = await interview_graph.ainvoke(
+    graph_result = await graph.ainvoke(
         {
             "session": session,
             "answer": request.answer,
