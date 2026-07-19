@@ -4,7 +4,7 @@ from typing import Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from openai import AsyncOpenAI
-
+from langgraph.checkpoint.memory import InMemorySaver
 from app.core.config import Settings
 from app.schemas.evaluation import EvaluationRequest
 from app.schemas.interview import (
@@ -15,6 +15,7 @@ from app.schemas.interview import (
 from app.services.evaluation_service import evaluate_answer_with_llm
 from app.services.question_service import generate_interview_question
 
+interview_checkpointer = InMemorySaver()
 
 NextAction = Literal[
     "generate_question",
@@ -193,7 +194,7 @@ def build_interview_graph():
         },
     )
 
-    return builder.compile()
+    return builder.compile(checkpointer=interview_checkpointer)
 
 
 interview_graph = build_interview_graph()

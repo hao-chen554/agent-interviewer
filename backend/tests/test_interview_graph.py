@@ -14,6 +14,12 @@ from app.workflows.interview_graph import (
     interview_graph,
 )
 
+def create_graph_config(session: InterviewSession) -> dict:
+    return {
+        "configurable" : {
+            "thread_id": str(session.session_id),
+        }
+    }
 
 def create_model_response(
     payload: dict[str, object],
@@ -90,6 +96,7 @@ def test_created_session_generates_question() -> None:
                 "session": session,
             },
             context=context,
+            config=create_graph_config(session)
         )
     )
 
@@ -112,6 +119,7 @@ def test_in_progress_session_waits_without_answer() -> None:
                 "session": session,
             },
             context=context,
+            config=create_graph_config(session),
         )
     )
 
@@ -148,6 +156,7 @@ def test_answer_is_evaluated_and_next_question_is_generated() -> None:
                 "answer": "异步编程适合处理 IO 密集型任务。",
             },
             context=context,
+            config=create_graph_config(session),
         )
     )
 
@@ -183,6 +192,7 @@ def test_final_answer_completes_interview() -> None:
                 "answer": "异步编程适合处理 IO 密集型任务。",
             },
             context=context,
+            config=create_graph_config(session),
         )
     )
 
@@ -203,8 +213,36 @@ def test_completed_session_remains_completed() -> None:
                 "session": session,
             },
             context=context,
+            config=create_graph_config(session),
         )
     )
 
     assert result["next_action"] == "complete"
     assert result["session"] == session
+
+def test_graph_saves_checkpoint() -> None:
+    session = create_session(InterviewStatus.CREATED)
+
+    context = create_context(
+        create_model_response(
+            {
+                "content": "请介绍一下你自己。",
+                "topic": "自我介绍",
+            }
+        )
+    )
+
+    config = create_graph_config(session)
+
+    result = asyncio.run(
+        interview_graph.ainvoke(
+            {"session": session},
+            config=config,
+            context=context,
+        )
+    )
+
+    snapshot = interview_graph.get_state(config)
+
+    assert snapshot.values["session"] == result["session"]
+    assert snapshot.next == ()

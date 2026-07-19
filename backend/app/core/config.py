@@ -9,6 +9,11 @@ class Settings(BaseSettings):
     llm_base_url: str
     llm_model: str
 
+    database_url: str = (
+        "postgresql+asyncpg://postgres:postgres"
+        "@localhost:5432/agent_interviewer"
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

@@ -109,10 +109,15 @@ async def start_interview(
             detail="面试已经开始或完成",
         )
 
+    graph_config = {
+        "configurable": {
+            "thread_id": str(session.session_id),
+        }
+    }
+
     graph_result = await interview_graph.ainvoke(
-        {
-            "session": session,
-        },
+        {"session": session},
+        config=graph_config,
         context=InterviewGraphContext(
             client=client,
             settings=settings,
@@ -165,11 +170,18 @@ async def submit_interview_answer(
             detail="当前没有可回答的问题",
         )
 
+    graph_config = {
+        "configurable": {
+            "thread_id": str(session.session_id),
+        }
+    }
+
     graph_result = await interview_graph.ainvoke(
         {
             "session": session,
             "answer": request.answer,
         },
+        config=graph_config,
         context=InterviewGraphContext(
             client=client,
             settings=settings,
