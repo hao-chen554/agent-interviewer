@@ -1,0 +1,197 @@
+import { useState } from "react";
+
+import { startInterview } from "../api/interviews";
+
+import type {
+  InterviewDifficulty,
+  InterviewSession,
+  InterviewStatus,
+} from "../types/interview";
+
+import "./InterviewSessionPanel.css";
+
+interface InterviewSessionPanelProps {
+  session: InterviewSession;
+  disabled?: boolean;
+  onSessionChange: (
+    session: InterviewSession,
+  ) => void;
+  onCreateAnother: () => void;
+}
+
+const difficultyLabels: Record<
+  InterviewDifficulty,
+  string
+> = {
+  easy: "简单",
+  medium: "中等",
+  hard: "困难",
+};
+
+const statusLabels: Record<
+  InterviewStatus,
+  string
+> = {
+  created: "等待开始",
+  in_progress: "面试进行中",
+  completed: "已经完成",
+};
+
+function InterviewSessionPanel({
+  session,
+  disabled = false,
+  onSessionChange,
+  onCreateAnother,
+}: InterviewSessionPanelProps) {
+  const [isStarting, setIsStarting] =
+    useState(false);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  async function handleStart() {
+    setIsStarting(true);
+    setError(null);
+
+    try {
+      const updatedSession =
+        await startInterview(session.session_id);
+
+      onSessionChange(updatedSession);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "开始面试失败",
+      );
+    } finally {
+      setIsStarting(false);
+    }
+  }
+
+  const currentNumber = Math.min(
+    session.turns.length + 1,
+    session.question_count,
+  );
+
+  return (
+    <section className="session-panel">
+      <div className="session-panel__header">
+        <div>
+          <p className="session-panel__eyebrow">
+            当前面试
+          </p>
+
+          <h2>{session.target_position}</h2>
+        </div>
+
+        <span
+          className={
+            `session-badge session-badge--${session.status}`
+          }
+        >
+          {statusLabels[session.status]}
+        </span>
+      </div>
+
+      <dl className="session-meta">
+        <div>
+          <dt>难度</dt>
+          <dd>
+            {difficultyLabels[session.difficulty]}
+          </dd>
+        </div>
+
+        <div>
+          <dt>题目数量</dt>
+          <dd>{session.question_count}</dd>
+        </div>
+
+        <div>
+          <dt>已经回答</dt>
+          <dd>{session.turns.length}</dd>
+        </div>
+      </dl>
+
+      {session.status === "created" && (
+        <div className="start-section">
+          <p>
+            面试已经创建。点击开始后，AI
+            面试官会根据岗位和难度生成第一道题。
+          </p>
+
+          {error && (
+            <p
+              className="panel-error"
+              role="alert"
+            >
+              {error}
+            </p>
+          )}
+
+          <div className="panel-actions">
+            <button
+              className="start-button"
+              type="button"
+              disabled={disabled || isStarting}
+              onClick={() => {
+                void handleStart();
+              }}
+            >
+              {isStarting
+                ? "AI 正在生成第一道题..."
+                : "开始面试"}
+            </button>
+
+            <button
+              className="secondary-button"
+              type="button"
+              disabled={isStarting}
+              onClick={onCreateAnother}
+            >
+              重新创建
+            </button>
+          </div>
+        </div>
+      )}
+
+      {session.status === "in_progress" && (
+        <div className="question-section">
+          <div className="question-progress">
+            <span>
+              第 {currentNumber} /{" "}
+              {session.question_count} 题
+            </span>
+
+            <span>
+              已完成 {session.turns.length} 题
+            </span>
+          </div>
+
+          {session.current_question ? (
+            <article className="question-card">
+              <p className="question-topic">
+                {session.current_question.topic}
+              </p>
+
+              <h3>
+                {session.current_question.content}
+              </h3>
+            </article>
+          ) : (
+            <p className="question-placeholder">
+              AI 面试官正在准备下一道题……
+            </p>
+          )}
+        </div>
+      )}
+
+      <p className="session-identifier">
+        Session ID：
+        <code>{session.session_id}</code>
+      </p>
+    </section>
+  );
+}
+
+export default InterviewSessionPanel;

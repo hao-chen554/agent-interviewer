@@ -16,3 +16,14 @@ export function createInterview(
     },
   );
 }
+
+export function startInterview(
+  sessionId: string,
+): Promise<InterviewSession> {
+  return apiRequest<InterviewSession>(
+    `/api/v1/interviews/${sessionId}/start`,
+    {
+      method: "POST",
+    },
+  );
+}
