@@ -5,18 +5,21 @@ from uuid import UUID
 from openai import AsyncOpenAI
 from app.api.dependencies import get_interview_repository, get_llm_client
 from app.core.config import Settings, get_settings
-from app.services.question_service import generate_interview_question
+
 from app.repositories.interview_repository import (
     InMemoryInterviewRepository,
 )
-from app.schemas.evaluation import EvaluationRequest
-from app.services.evaluation_service import evaluate_answer_with_llm
+
+from app.workflows.interview_graph import (
+    InterviewGraphContext,
+    interview_graph,
+)
+
 from app.schemas.interview import (
     InterviewAnswerRequest,
     InterviewCreateRequest,
     InterviewSession,
     InterviewStatus,
-    InterviewTurn,
 )
 from app.schemas.report import InterviewReport
 from app.services.report_service import generate_interview_report
@@ -106,16 +109,19 @@ async def start_interview(
             detail="面试已经开始或完成",
         )
 
-    question = await generate_interview_question(
-        session=session,
-        client=client,
-        settings=settings,
+    graph_result = await interview_graph.ainvoke(
+        {
+            "session": session,
+        },
+        context=InterviewGraphContext(
+            client=client,
+            settings=settings,
+        ),
     )
 
-    session.current_question = question
-    session.status = InterviewStatus.IN_PROGRESS
+    updated_session = graph_result["session"]
 
-    return await repository.save(session)
+    return await repository.save(updated_session)
 
 
 # 提交答案接口
@@ -159,35 +165,20 @@ async def submit_interview_answer(
             detail="当前没有可回答的问题",
         )
 
-    current_question = session.current_question
-
-    evaluation = await evaluate_answer_with_llm(
-        request=EvaluationRequest(
-            question=current_question.content,
-            answer=request.answer,
-        ),
-        client=client,
-        settings=settings,
-    )
-
-    turn = InterviewTurn(
-        question=current_question,
-        answer=request.answer,
-        evaluation=evaluation,
-    )
-    session.turns.append(turn)
-
-    if len(session.turns) >= session.question_count:
-        session.status = InterviewStatus.COMPLETED
-        session.current_question = None
-    else:
-        session.current_question = await generate_interview_question(
-            session=session,
+    graph_result = await interview_graph.ainvoke(
+        {
+            "session": session,
+            "answer": request.answer,
+        },
+        context=InterviewGraphContext(
             client=client,
             settings=settings,
-        )
+        ),
+    )
 
-    return await repository.save(session)
+    updated_session = graph_result["session"]
+
+    return await repository.save(updated_session)
 
 
 # 生成报告接口
