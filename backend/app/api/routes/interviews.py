@@ -1,12 +1,23 @@
 from typing import Annotated
-
-from fastapi import APIRouter, Depends, status, HTTPException
 from uuid import UUID
 from openai import AsyncOpenAI
 from app.api.dependencies import (
     get_interview_graph,
     get_interview_repository,
     get_llm_client,
+)
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+)
+from app.schemas.workflow import (
+    InterviewWorkflowStateResponse,
+)
+from app.services.workflow_state_service import (
+    create_checkpoint_response,
 )
 from langgraph.graph.state import CompiledStateGraph
 from app.core.config import Settings, get_settings
@@ -231,3 +242,57 @@ async def get_interview_report(
         )
 
     return generate_interview_report(session)
+
+@router.get(
+    "/{session_id}/workflow-state",
+    response_model=InterviewWorkflowStateResponse,
+)
+async def get_interview_workflow_state(
+    session_id: UUID,
+    repository: Annotated[
+        InterviewRepository,
+        Depends(get_interview_repository),
+    ],
+    graph: Annotated[
+        CompiledStateGraph,
+        Depends(get_interview_graph),
+    ],
+    history_limit: Annotated[
+        int,
+        Query(ge=1, le=100),
+    ] = 20,
+) -> InterviewWorkflowStateResponse:
+    session = await repository.get(session_id)
+
+    if session is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="面试会话不存在",
+        )
+
+    graph_config = {
+        "configurable": {
+            "thread_id": str(session_id),
+        }
+    }
+
+    history = []
+
+    async for snapshot in graph.aget_state_history(
+        graph_config,
+        limit=history_limit,
+    ):
+        checkpoint = create_checkpoint_response(
+            snapshot,
+        )
+
+        if checkpoint is not None:
+            history.append(checkpoint)
+
+    latest = history[0] if history else None
+
+    return InterviewWorkflowStateResponse(
+        session_id=session_id,
+        latest=latest,
+        history=history,
+    )

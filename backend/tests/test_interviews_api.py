@@ -418,3 +418,104 @@ def test_get_missing_interview_report_returns_404(
     response = api_client.get(f"/api/v1/interviews/{missing_session_id}/report")
 
     assert response.status_code == 404
+
+def test_get_workflow_state_before_start(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+        },
+    )
+
+    session_id = create_response.json()["session_id"]
+
+    response = api_client.get(
+        f"/api/v1/interviews/{session_id}/workflow-state"
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    assert response_data["session_id"] == session_id
+    assert response_data["latest"] is None
+    assert response_data["history"] == []
+
+
+def test_get_workflow_state_after_start(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+        },
+    )
+
+    session_id = create_response.json()["session_id"]
+
+    start_response = api_client.post(
+        f"/api/v1/interviews/{session_id}/start"
+    )
+
+    assert start_response.status_code == 200
+
+    response = api_client.get(
+        f"/api/v1/interviews/{session_id}/workflow-state"
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    assert response_data["latest"] is not None
+    assert len(response_data["history"]) > 0
+    assert (
+        response_data["latest"]["checkpoint_id"]
+        == response_data["history"][0]["checkpoint_id"]
+    )
+    assert (
+        response_data["latest"]["interview_status"]
+        == "in_progress"
+    )
+
+
+def test_get_missing_workflow_state_returns_404(
+    api_client: TestClient,
+) -> None:
+    missing_session_id = (
+        "550e8400-e29b-41d4-a716-446655440000"
+    )
+
+    response = api_client.get(
+        (
+            f"/api/v1/interviews/{missing_session_id}"
+            "/workflow-state"
+        )
+    )
+
+    assert response.status_code == 404
+
+
+def test_workflow_state_rejects_invalid_limit(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+        },
+    )
+
+    session_id = create_response.json()["session_id"]
+
+    response = api_client.get(
+        (
+            f"/api/v1/interviews/{session_id}"
+            "/workflow-state?history_limit=0"
+        )
+    )
+
+    assert response.status_code == 422
