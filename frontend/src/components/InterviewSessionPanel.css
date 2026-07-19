@@ -93,12 +93,14 @@
 }
 
 .start-button,
-.secondary-button {
+.secondary-button,
+.report-button {
   min-height: 46px;
   padding: 0 20px;
   border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
+  width: 100%;
 }
 
 .start-button {
@@ -253,8 +255,32 @@
   font-size: 22px;
 }
 
-.completed-section > p:last-child {
+.completed-section__description {
   margin: 12px 0 0;
   color: #475569;
   line-height: 1.7;
+}
+
+.panel-actions--centered {
+  justify-content: center;
+}
+
+.report-button {
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #16a34a;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.report-button:hover:not(:disabled) {
+  background: #15803d;
+}
+
+.report-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }

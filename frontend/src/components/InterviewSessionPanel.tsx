@@ -1,10 +1,16 @@
 import { useState } from "react";
 
-import { startInterview } from "../api/interviews";
+import {
+  getInterviewReport,
+  startInterview,
+} from "../api/interviews";
+
 import InterviewAnswerForm from "./InterviewAnswerForm";
+import InterviewReportPanel from "./InterviewReportPanel";
 
 import type {
   InterviewDifficulty,
+  InterviewReport,
   InterviewSession,
   InterviewStatus,
 } from "../types/interview";
@@ -47,12 +53,21 @@ function InterviewSessionPanel({
   const [isStarting, setIsStarting] =
     useState(false);
 
-  const [error, setError] =
+  const [startError, setStartError] =
+    useState<string | null>(null);
+
+  const [report, setReport] =
+    useState<InterviewReport | null>(null);
+
+  const [isLoadingReport, setIsLoadingReport] =
+    useState(false);
+
+  const [reportError, setReportError] =
     useState<string | null>(null);
 
   async function handleStart() {
     setIsStarting(true);
-    setError(null);
+    setStartError(null);
 
     try {
       const updatedSession =
@@ -60,13 +75,35 @@ function InterviewSessionPanel({
 
       onSessionChange(updatedSession);
     } catch (requestError) {
-      setError(
+      setStartError(
         requestError instanceof Error
           ? requestError.message
           : "开始面试失败",
       );
     } finally {
       setIsStarting(false);
+    }
+  }
+
+  async function handleLoadReport() {
+    setIsLoadingReport(true);
+    setReportError(null);
+
+    try {
+      const loadedReport =
+        await getInterviewReport(
+          session.session_id,
+        );
+
+      setReport(loadedReport);
+    } catch (requestError) {
+      setReportError(
+        requestError instanceof Error
+          ? requestError.message
+          : "加载面试报告失败",
+      );
+    } finally {
+      setIsLoadingReport(false);
     }
   }
 
@@ -121,12 +158,12 @@ function InterviewSessionPanel({
             面试官会根据岗位和难度生成第一道题。
           </p>
 
-          {error && (
+          {startError && (
             <p
               className="panel-error"
               role="alert"
             >
-              {error}
+              {startError}
             </p>
           )}
 
@@ -170,48 +207,95 @@ function InterviewSessionPanel({
           </div>
 
           {session.current_question ? (
-              <>
-                <article className="question-card">
-                  <p className="question-topic">
-                    {session.current_question.topic}
-                  </p>
+            <>
+              <article className="question-card">
+                <p className="question-topic">
+                  {session.current_question.topic}
+                </p>
 
-                  <h3>
-                    {session.current_question.content}
-                  </h3>
-                </article>
+                <h3>
+                  {session.current_question.content}
+                </h3>
+              </article>
 
-                <InterviewAnswerForm
-                  key={
-                    session.current_question.question_id
-                  }
-                  session={session}
-                  disabled={disabled}
-                  onSessionChange={onSessionChange}
-                />
-              </>
-            ) : (
+              <InterviewAnswerForm
+                key={
+                  session.current_question.question_id
+                }
+                session={session}
+                disabled={disabled}
+                onSessionChange={onSessionChange}
+              />
+            </>
+          ) : (
             <p className="question-placeholder">
               AI 面试官正在准备下一道题……
             </p>
           )}
         </div>
       )}
+
       {session.status === "completed" && (
-        <div className="completed-section">
-          <p className="completed-section__icon">
-            ✓
-          </p>
+        <>
+          <div className="completed-section">
+            <p className="completed-section__icon">
+              ✓
+            </p>
 
-          <h3>本次模拟面试已经完成</h3>
+            <h3>本次模拟面试已经完成</h3>
 
-          <p>
-            你已经回答全部{" "}
-            {session.turns.length} 道题。下一步可以查看
-            AI 生成的面试报告。
-          </p>
-        </div>
+            <p className="completed-section__description">
+              你已经回答全部{" "}
+              {session.turns.length} 道题，可以查看
+              本次面试的综合报告与逐题反馈。
+            </p>
+
+            {reportError && (
+              <p
+                className="panel-error"
+                role="alert"
+              >
+                {reportError}
+              </p>
+            )}
+
+            <div className="panel-actions panel-actions--centered">
+              <button
+                className="report-button"
+                type="button"
+                disabled={
+                  disabled || isLoadingReport
+                }
+                onClick={() => {
+                  void handleLoadReport();
+                }}
+              >
+                {isLoadingReport
+                  ? "正在加载报告..."
+                  : report
+                    ? "刷新报告"
+                    : "查看面试报告"}
+              </button>
+
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={isLoadingReport}
+                onClick={onCreateAnother}
+              >
+                创建新面试
+              </button>
+            </div>
+          </div>
+
+          {report && (
+            <InterviewReportPanel
+              report={report}
+            />
+          )}
+        </>
       )}
+
       <p className="session-identifier">
         Session ID：
         <code>{session.session_id}</code>

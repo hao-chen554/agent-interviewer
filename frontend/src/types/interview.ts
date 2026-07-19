@@ -73,3 +73,27 @@ export type InterviewStreamEvent =
         detail: string;
       };
     };
+
+export interface InterviewTurnReport {
+  question_id: string;
+  question: string;
+  topic: string;
+  answer: string;
+  score: number;
+  strengths: string[];
+  weaknesses: string[];
+  suggestion: string;
+}
+
+export interface InterviewReport {
+  session_id: string;
+  target_position: string;
+  difficulty: InterviewDifficulty;
+  overall_score: number;
+  planned_questions: number;
+  completed_questions: number;
+  strengths: string[];
+  weaknesses: string[];
+  suggestions: string[];
+  turns: InterviewTurnReport[];
+}

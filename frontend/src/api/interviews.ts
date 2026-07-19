@@ -8,6 +8,7 @@ import type {
     CreateInterviewInput,
     InterviewSession,
     InterviewStreamEvent,
+    InterviewReport,
 } from "../types/interview";
 
 export function createInterview(
@@ -195,4 +196,11 @@ export async function streamInterviewAnswer(
   } finally {
     reader.releaseLock();
   }
+}
+export function getInterviewReport(
+  sessionId: string,
+): Promise<InterviewReport> {
+  return apiRequest<InterviewReport>(
+    `/api/v1/interviews/${sessionId}/report`,
+  );
 }
