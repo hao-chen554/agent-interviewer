@@ -14,6 +14,12 @@ class Settings(BaseSettings):
         "@localhost:5432/agent_interviewer"
     )
 
+    checkpoint_database_url: str = (
+        "postgresql://postgres:postgres"
+        "@localhost:5432/agent_interviewer"
+        "?sslmode=disable"
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

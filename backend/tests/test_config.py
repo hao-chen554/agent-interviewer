@@ -11,6 +11,14 @@ def test_settings_read_environment_variables(
         "DATABASE_URL",
         "postgresql+asyncpg://user:password@localhost:5432/test_db",
     )
+    monkeypatch.setenv(
+        "CHECKPOINT_DATABASE_URL",
+        (
+            "postgresql://user:password"
+            "@localhost:5432/test_db"
+            "?sslmode=disable"
+        ),
+    )
 
     settings = Settings(_env_file=None)
 
@@ -20,4 +28,9 @@ def test_settings_read_environment_variables(
     assert "test-secret-key" not in str(settings)
     assert settings.database_url == (
         "postgresql+asyncpg://user:password@localhost:5432/test_db"
+    )
+    assert settings.checkpoint_database_url == (
+        "postgresql://user:password"
+        "@localhost:5432/test_db"
+        "?sslmode=disable"
     )
