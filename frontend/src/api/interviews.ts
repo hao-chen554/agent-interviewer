@@ -9,6 +9,7 @@ import type {
     InterviewSession,
     InterviewStreamEvent,
     InterviewReport,
+    InterviewWorkflowState,
 } from "../types/interview";
 
 export function createInterview(
@@ -224,5 +225,18 @@ export function getInterviewReport(
 ): Promise<InterviewReport> {
   return apiRequest<InterviewReport>(
     `/api/v1/interviews/${sessionId}/report`,
+  );
+}
+
+export function getInterviewWorkflowState(
+  sessionId: string,
+  historyLimit = 20,
+): Promise<InterviewWorkflowState> {
+  const searchParams = new URLSearchParams({
+    history_limit: String(historyLimit),
+  });
+
+  return apiRequest<InterviewWorkflowState>(
+    `/api/v1/interviews/${sessionId}/workflow-state?${searchParams.toString()}`,
   );
 }

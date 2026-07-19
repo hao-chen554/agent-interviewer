@@ -198,6 +198,50 @@
   color: #1d4ed8;
 }
 
+.trace-toggle-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.trace-toggle-section h3 {
+  margin: 0;
+  color: #334155;
+  font-size: 17px;
+}
+
+.trace-toggle-section p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.trace-toggle-button {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: 1px solid #c4b5fd;
+  border-radius: 10px;
+  background: #f5f3ff;
+  color: #6d28d9;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trace-toggle-button:hover {
+  border-color: #a78bfa;
+  background: #ede9fe;
+}
+
+.trace-toggle-button:focus-visible {
+  outline: 3px solid rgba(124, 58, 237, 0.2);
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   .session-panel {
     padding: 20px;
@@ -215,6 +259,15 @@
 
   .start-button,
   .secondary-button {
+    width: 100%;
+  }
+
+    .trace-toggle-section {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .trace-toggle-button {
     width: 100%;
   }
 

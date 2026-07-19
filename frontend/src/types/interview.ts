@@ -97,3 +97,19 @@ export interface InterviewReport {
   suggestions: string[];
   turns: InterviewTurnReport[];
 }
+
+export interface WorkflowCheckpoint {
+  checkpoint_id: string;
+  created_at: string | null;
+  source: string | null;
+  step: number | null;
+  next_nodes: string[];
+  interview_status: InterviewStatus | null;
+  completed_questions: number;
+}
+
+export interface InterviewWorkflowState {
+  session_id: string;
+  latest: WorkflowCheckpoint | null;
+  history: WorkflowCheckpoint[];
+}

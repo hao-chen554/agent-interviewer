@@ -7,6 +7,7 @@ import {
 
 import InterviewAnswerForm from "./InterviewAnswerForm";
 import InterviewReportPanel from "./InterviewReportPanel";
+import WorkflowTracePanel from "./WorkflowTracePanel";
 
 import type {
   InterviewDifficulty,
@@ -64,6 +65,9 @@ function InterviewSessionPanel({
 
   const [reportError, setReportError] =
     useState<string | null>(null);
+
+  const [isTraceVisible, setIsTraceVisible] =
+  useState(false);
 
   async function handleStart() {
     setIsStarting(true);
@@ -295,6 +299,49 @@ function InterviewSessionPanel({
           )}
         </>
       )}
+
+      <div className="trace-toggle-section">
+  <div>
+    <h3>Agent 执行详情</h3>
+
+    <p>
+      查看 LangGraph checkpoint、状态变化和下一执行节点。
+    </p>
+  </div>
+
+  <button
+    className="trace-toggle-button"
+    type="button"
+    aria-expanded={isTraceVisible}
+    aria-controls={
+      `workflow-trace-${session.session_id}`
+    }
+    onClick={() => {
+      setIsTraceVisible(
+        (currentValue) => !currentValue,
+      );
+    }}
+  >
+    {isTraceVisible
+      ? "收起工作流轨迹"
+      : "查看工作流轨迹"}
+  </button>
+</div>
+
+{isTraceVisible && (
+  <div
+    id={
+      `workflow-trace-${session.session_id}`
+    }
+  >
+    <WorkflowTracePanel
+      key={
+        `${session.status}-${session.turns.length}-${session.current_question?.question_id ?? "none"}`
+      }
+      sessionId={session.session_id}
+    />
+  </div>
+)}
 
       <p className="session-identifier">
         Session ID：
