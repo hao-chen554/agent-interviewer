@@ -519,3 +519,89 @@ def test_workflow_state_rejects_invalid_limit(
     )
 
     assert response.status_code == 422
+
+def test_stream_answer_emits_workflow_events(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+            "question_count": 2,
+        },
+    )
+
+    session_id = create_response.json()["session_id"]
+
+    start_response = api_client.post(
+        f"/api/v1/interviews/{session_id}/start"
+    )
+
+    assert start_response.status_code == 200
+
+    with api_client.stream(
+        "POST",
+        f"/api/v1/interviews/{session_id}/answers/stream",
+        json={
+            "answer": "异步编程允许程序在等待 IO 时执行其他任务。",
+        },
+    ) as response:
+        response_body = "".join(response.iter_text())
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith(
+        "text/event-stream"
+    )
+    assert "event: workflow_started" in response_body
+    assert "event: node_completed" in response_body
+    assert "event: workflow_completed" in response_body
+    assert "event: workflow_error" not in response_body
+
+    get_response = api_client.get(
+        f"/api/v1/interviews/{session_id}"
+    )
+
+    assert get_response.status_code == 200
+    assert len(get_response.json()["turns"]) == 1
+
+
+def test_stream_answer_before_start_returns_409(
+    api_client: TestClient,
+) -> None:
+    create_response = api_client.post(
+        "/api/v1/interviews",
+        json={
+            "target_position": "Python Agent 开发实习生",
+        },
+    )
+
+    session_id = create_response.json()["session_id"]
+
+    response = api_client.post(
+        f"/api/v1/interviews/{session_id}/answers/stream",
+        json={
+            "answer": "这是尚未开始的回答。",
+        },
+    )
+
+    assert response.status_code == 409
+
+
+def test_stream_answer_for_missing_session_returns_404(
+    api_client: TestClient,
+) -> None:
+    missing_session_id = (
+        "550e8400-e29b-41d4-a716-446655440000"
+    )
+
+    response = api_client.post(
+        (
+            f"/api/v1/interviews/{missing_session_id}"
+            "/answers/stream"
+        ),
+        json={
+            "answer": "这是一个回答。",
+        },
+    )
+
+    assert response.status_code == 404

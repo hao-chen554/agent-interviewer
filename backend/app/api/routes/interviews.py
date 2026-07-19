@@ -1,5 +1,11 @@
 from typing import Annotated
 from uuid import UUID
+from fastapi import Request
+from sse_starlette import EventSourceResponse
+
+from app.services.interview_stream_service import (
+    stream_interview_answer,
+)
 from openai import AsyncOpenAI
 from app.api.dependencies import (
     get_interview_graph,
@@ -213,6 +219,73 @@ async def submit_interview_answer(
     updated_session = graph_result["session"]
 
     return await repository.save(updated_session)
+
+@router.post(
+    "/{session_id}/answers/stream",
+    response_class=EventSourceResponse,
+)
+async def stream_answer(
+    session_id: UUID,
+    request: InterviewAnswerRequest,
+    http_request: Request,
+    repository: Annotated[
+        InterviewRepository,
+        Depends(get_interview_repository),
+    ],
+    client: Annotated[
+        AsyncOpenAI,
+        Depends(get_llm_client),
+    ],
+    settings: Annotated[
+        Settings,
+        Depends(get_settings),
+    ],
+    graph: Annotated[
+        CompiledStateGraph,
+        Depends(get_interview_graph),
+    ],
+) -> EventSourceResponse:
+    session = await repository.get(session_id)
+
+    if session is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="面试会话不存在",
+        )
+
+    if session.status != InterviewStatus.IN_PROGRESS:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="面试尚未开始或已经完成",
+        )
+
+    if session.current_question is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="当前没有可回答的问题",
+        )
+
+    event_stream = stream_interview_answer(
+        request=http_request,
+        graph=graph,
+        repository=repository,
+        session=session,
+        answer=request.answer,
+        context=InterviewGraphContext(
+            client=client,
+            settings=settings,
+        ),
+    )
+
+    return EventSourceResponse(
+        event_stream,
+        ping=15,
+        send_timeout=30,
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 # 生成报告接口
