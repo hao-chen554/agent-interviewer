@@ -2,7 +2,20 @@ import asyncio
 from uuid import UUID
 
 from app.schemas.interview import InterviewSession
+from typing import Protocol
 
+class InterviewRepository(Protocol):
+    async def save(
+        self,
+        session: InterviewSession,
+    ) -> InterviewSession:
+        ...
+
+    async def get(
+        self,
+        session_id: UUID,
+    ) -> InterviewSession | None:
+        ...
 
 class InMemoryInterviewRepository:
     def __init__(self) -> None:

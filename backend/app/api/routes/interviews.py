@@ -7,7 +7,7 @@ from app.api.dependencies import get_interview_repository, get_llm_client
 from app.core.config import Settings, get_settings
 
 from app.repositories.interview_repository import (
-    InMemoryInterviewRepository,
+    InterviewRepository,
 )
 
 from app.workflows.interview_graph import (
@@ -39,7 +39,7 @@ router = APIRouter(
 async def create_interview(
     request: InterviewCreateRequest,
     repository: Annotated[
-        InMemoryInterviewRepository,
+        InterviewRepository,
         Depends(get_interview_repository),
     ],
 ) -> InterviewSession:
@@ -60,7 +60,7 @@ async def create_interview(
 async def get_interview(
     session_id: UUID,
     repository: Annotated[
-        InMemoryInterviewRepository,
+        InterviewRepository,
         Depends(get_interview_repository),
     ],
 ) -> InterviewSession:
@@ -83,7 +83,7 @@ async def get_interview(
 async def start_interview(
     session_id: UUID,
     repository: Annotated[
-        InMemoryInterviewRepository,
+        InterviewRepository,
         Depends(get_interview_repository),
     ],
     client: Annotated[
@@ -138,7 +138,7 @@ async def submit_interview_answer(
     session_id: UUID,
     request: InterviewAnswerRequest,
     repository: Annotated[
-        InMemoryInterviewRepository,
+        InterviewRepository,
         Depends(get_interview_repository),
     ],
     client: Annotated[
@@ -201,7 +201,7 @@ async def submit_interview_answer(
 async def get_interview_report(
     session_id: UUID,
     repository: Annotated[
-        InMemoryInterviewRepository,
+        InterviewRepository,
         Depends(get_interview_repository),
     ],
 ) -> InterviewReport:
