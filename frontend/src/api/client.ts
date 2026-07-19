@@ -1,6 +1,12 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "";
 
+export function getApiUrl(
+  path: string,
+): string {
+  return `${API_BASE_URL}${path}`;
+}
+
 interface ValidationErrorItem {
   msg?: string;
 }
@@ -52,7 +58,7 @@ export async function apiRequest<T>(
   options?: RequestInit,
 ): Promise<T> {
   const response = await fetch(
-    `${API_BASE_URL}${path}`,
+    getApiUrl(path),
     {
       ...options,
       headers: {

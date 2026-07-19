@@ -43,3 +43,33 @@ export interface CreateInterviewInput {
   difficulty: InterviewDifficulty;
   question_count: number;
 }
+
+export type InterviewStreamEvent =
+  | {
+      event: "workflow_started";
+      data: {
+        session_id: string;
+        message: string;
+      };
+    }
+  | {
+      event: "node_completed";
+      data: {
+        node: string;
+        next_action: string | null;
+        interview_status: InterviewStatus;
+        completed_questions: number;
+      };
+    }
+  | {
+      event: "workflow_completed";
+      data: {
+        session: InterviewSession;
+      };
+    }
+  | {
+      event: "workflow_error";
+      data: {
+        detail: string;
+      };
+    };

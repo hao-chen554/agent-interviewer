@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { startInterview } from "../api/interviews";
+import InterviewAnswerForm from "./InterviewAnswerForm";
 
 import type {
   InterviewDifficulty,
@@ -169,23 +170,48 @@ function InterviewSessionPanel({
           </div>
 
           {session.current_question ? (
-            <article className="question-card">
-              <p className="question-topic">
-                {session.current_question.topic}
-              </p>
+              <>
+                <article className="question-card">
+                  <p className="question-topic">
+                    {session.current_question.topic}
+                  </p>
 
-              <h3>
-                {session.current_question.content}
-              </h3>
-            </article>
-          ) : (
+                  <h3>
+                    {session.current_question.content}
+                  </h3>
+                </article>
+
+                <InterviewAnswerForm
+                  key={
+                    session.current_question.question_id
+                  }
+                  session={session}
+                  disabled={disabled}
+                  onSessionChange={onSessionChange}
+                />
+              </>
+            ) : (
             <p className="question-placeholder">
               AI 面试官正在准备下一道题……
             </p>
           )}
         </div>
       )}
+      {session.status === "completed" && (
+        <div className="completed-section">
+          <p className="completed-section__icon">
+            ✓
+          </p>
 
+          <h3>本次模拟面试已经完成</h3>
+
+          <p>
+            你已经回答全部{" "}
+            {session.turns.length} 道题。下一步可以查看
+            AI 生成的面试报告。
+          </p>
+        </div>
+      )}
       <p className="session-identifier">
         Session ID：
         <code>{session.session_id}</code>

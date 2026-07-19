@@ -224,3 +224,37 @@
     font-size: 20px;
   }
 }
+
+.completed-section {
+  margin-top: 28px;
+  padding: 28px;
+  border: 1px solid #bbf7d0;
+  border-radius: 16px;
+  text-align: center;
+  background: #f0fdf4;
+}
+
+.completed-section__icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: #22c55e;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.completed-section h3 {
+  margin: 0;
+  color: #166534;
+  font-size: 22px;
+}
+
+.completed-section > p:last-child {
+  margin: 12px 0 0;
+  color: #475569;
+  line-height: 1.7;
+}
