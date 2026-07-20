@@ -29,3 +29,6 @@ Thumbs.db
 # Node.js
 node_modules/
 coverage/
+
+# Local evaluation artifacts
+backend/evals/results/

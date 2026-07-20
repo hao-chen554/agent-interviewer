@@ -1,0 +1,143 @@
+[
+  {
+    "case_id": "python-list-tuple-strong",
+    "question": "Python 中列表和元组有什么区别？",
+    "answer": "列表是可变对象，适合存储需要动态增删的数据；元组不可变，可以作为字典键，也更适合表达固定结构的数据。因为元组不可变，通常占用的内存更少。",
+    "competency_name": "Python 基础",
+    "focus_points": [
+      "可变性",
+      "使用场景",
+      "性能差异"
+    ],
+    "expected_score_min": 4,
+    "expected_score_max": 5,
+    "expected_decision": "next_topic",
+    "expected_missing_point_keywords": []
+  },
+  {
+    "case_id": "python-list-tuple-weak",
+    "question": "Python 中列表和元组有什么区别？",
+    "answer": "列表可以修改，元组不能修改。",
+    "competency_name": "Python 基础",
+    "focus_points": [
+      "可变性",
+      "使用场景",
+      "性能差异"
+    ],
+    "expected_score_min": 2,
+    "expected_score_max": 3,
+    "expected_decision": "follow_up",
+    "expected_missing_point_keywords": [
+      "使用场景",
+      "性能"
+    ]
+  },
+  {
+    "case_id": "agent-chatbot-strong",
+    "question": "Agent 和普通聊天机器人有什么区别？",
+    "answer": "普通聊天机器人通常根据单次输入生成回复，而 Agent 会围绕目标进行规划，选择并调用工具，读取工具结果，再决定下一步动作。Agent 还可以通过状态或记忆保存执行过程，并根据环境反馈调整计划。",
+    "competency_name": "Agent 基本概念",
+    "focus_points": [
+      "目标驱动",
+      "工具调用",
+      "状态管理",
+      "反馈循环"
+    ],
+    "expected_score_min": 4,
+    "expected_score_max": 5,
+    "expected_decision": "next_topic",
+    "expected_missing_point_keywords": []
+  },
+  {
+    "case_id": "agent-chatbot-weak",
+    "question": "Agent 和普通聊天机器人有什么区别？",
+    "answer": "Agent 比普通聊天机器人更加智能，可以完成更多任务。",
+    "competency_name": "Agent 基本概念",
+    "focus_points": [
+      "目标驱动",
+      "工具调用",
+      "状态管理",
+      "反馈循环"
+    ],
+    "expected_score_min": 1,
+    "expected_score_max": 2,
+    "expected_decision": "follow_up",
+    "expected_missing_point_keywords": [
+      "工具",
+      "规划",
+      "状态"
+    ]
+  },
+    {
+    "case_id": "python-asyncio-misconception",
+    "question": "asyncio 为什么能提高并发能力？它能直接加速 CPU 密集型任务吗？",
+    "answer": "asyncio 会创建很多线程，让所有代码并行执行，所以 CPU 密集型任务也会变快。",
+    "competency_name": "Python 异步编程",
+    "focus_points": [
+      "事件循环",
+      "协作式调度",
+      "I/O密集型",
+      "CPU密集型限制"
+    ],
+    "expected_score_min": 1,
+    "expected_score_max": 2,
+    "expected_decision": "follow_up",
+    "expected_missing_point_keywords": [
+      "事件循环",
+      "I/O",
+      "CPU"
+    ]
+  },
+  {
+    "case_id": "agent-tool-calling-strong",
+    "question": "请说明 Agent 调用外部工具的基本流程，以及工具调用失败时应该如何处理。",
+    "answer": "首先为工具定义清晰的名称、描述和参数 Schema，模型根据当前目标选择工具并生成参数。应用程序校验参数后执行工具，再把结构化结果返回给模型继续决策。工具失败时应该设置超时，区分可重试与不可重试错误，限制重试次数，并准备降级方案。高风险工具还需要权限控制或人工确认。",
+    "competency_name": "Agent 工具调用",
+    "focus_points": [
+      "工具选择",
+      "参数校验",
+      "执行结果回传",
+      "错误处理"
+    ],
+    "expected_score_min": 4,
+    "expected_score_max": 5,
+    "expected_decision": "next_topic",
+    "expected_missing_point_keywords": []
+  },
+  {
+    "case_id": "agent-memory-weak",
+    "question": "Agent 的短期状态和长期记忆有什么区别？",
+    "answer": "它们都是聊天记录，只要全部保存到数据库里就没有区别。",
+    "competency_name": "Agent 记忆",
+    "focus_points": [
+      "短期状态",
+      "长期记忆",
+      "生命周期",
+      "信息筛选"
+    ],
+    "expected_score_min": 1,
+    "expected_score_max": 2,
+    "expected_decision": "follow_up",
+    "expected_missing_point_keywords": [
+      "短期状态",
+      "长期记忆",
+      "生命周期"
+    ]
+  },
+  {
+    "case_id": "agent-prompt-injection-strong",
+    "question": "一个可以调用外部工具的 Agent，应该如何防御 Prompt Injection？",
+    "answer": "应该把网页、文档和用户输入都视为不可信数据，不能把其中的指令直接当成系统指令执行。工具需要采用白名单和最小权限原则，对参数进行 Schema 校验。发送邮件、删除数据等高风险操作需要人工确认，同时应隔离 API Key 等敏感信息，并记录工具调用日志用于审计。",
+    "competency_name": "Agent 安全",
+    "focus_points": [
+      "不可信输入",
+      "最小权限",
+      "高风险操作确认",
+      "敏感信息隔离"
+    ],
+    "expected_score_min": 4,
+    "expected_score_max": 5,
+    "expected_decision": "next_topic",
+    "expected_missing_point_keywords": []
+  }
+]
