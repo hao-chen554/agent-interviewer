@@ -1,7 +1,9 @@
 from uuid import UUID
 
 from pydantic import BaseModel, Field
-
+from app.schemas.evaluation import (
+    EvaluationDecision,
+)
 from app.schemas.interview import InterviewDifficulty
 
 
@@ -14,6 +16,17 @@ class InterviewTurnReport(BaseModel):
     strengths: list[str]
     weaknesses: list[str]
     suggestion: str
+    competency_id: UUID | None = None
+
+    model_decision: EvaluationDecision
+
+    model_decision_reason: str
+
+    routing_decision: EvaluationDecision
+
+    routing_reason: str
+
+    missing_points: list[str]
 
 
 class InterviewReport(BaseModel):

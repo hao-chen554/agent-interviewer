@@ -1,7 +1,10 @@
 import pytest
 from pydantic import ValidationError
-
-from app.schemas.evaluation import EvaluationRequest, EvaluationResponse
+from app.schemas.evaluation import (
+    EvaluationGenerationResponse,
+    EvaluationRequest,
+    EvaluationResponse,
+)
 
 
 def test_create_valid_evaluation_request() -> None:
@@ -29,4 +32,17 @@ def test_score_out_of_range_is_rejected() -> None:
             strengths=[],
             weaknesses=[],
             suggestion="需要继续改进",
+        )
+
+
+def test_rejects_invalid_evaluation_decision() -> None:
+    with pytest.raises(ValidationError):
+        EvaluationGenerationResponse(
+            score=3,
+            strengths=["基本正确"],
+            weaknesses=["深度不足"],
+            suggestion="补充实际案例",
+            decision="unknown",
+            decision_reason="测试原因",
+            missing_points=[],
         )

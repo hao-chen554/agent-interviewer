@@ -16,14 +16,20 @@ def generate_interview_report(
 
     turn_reports = [
         InterviewTurnReport(
-            question_id=turn.question.question_id,
+            question_id=(turn.question.question_id),
+            competency_id=(turn.question.competency_id),
             question=turn.question.content,
             topic=turn.question.topic,
             answer=turn.answer,
             score=turn.evaluation.score,
-            strengths=turn.evaluation.strengths,
-            weaknesses=turn.evaluation.weaknesses,
-            suggestion=turn.evaluation.suggestion,
+            strengths=(turn.evaluation.strengths),
+            weaknesses=(turn.evaluation.weaknesses),
+            suggestion=(turn.evaluation.suggestion),
+            model_decision=(turn.evaluation.decision),
+            model_decision_reason=(turn.evaluation.decision_reason),
+            routing_decision=(turn.routing_decision),
+            routing_reason=(turn.routing_reason),
+            missing_points=(turn.evaluation.missing_points),
         )
         for turn in session.turns
     ]

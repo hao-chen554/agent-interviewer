@@ -1,0 +1,225 @@
+.plan-panel {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #dbe3f0;
+  border-radius: 18px;
+  background: #f8fafc;
+}
+
+.plan-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.plan-panel__eyebrow {
+  margin: 0 0 6px;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plan-panel__header h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 20px;
+}
+
+.plan-panel__count {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.plan-strategy {
+  margin-top: 18px;
+  padding: 16px;
+  border-left: 4px solid #3b82f6;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.plan-strategy strong {
+  color: #1e3a8a;
+  font-size: 13px;
+}
+
+.plan-strategy p {
+  margin: 6px 0 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.competency-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.competency-card {
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.competency-card--current {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08);
+}
+
+.competency-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.competency-card__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.competency-card__title h4 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 16px;
+}
+
+.competency-card__header p {
+  margin: 7px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.competency-current-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.competency-priority {
+  flex-shrink: 0;
+  color: #7c3aed;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.competency-progress {
+  margin-top: 16px;
+}
+
+.competency-progress__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.competency-progress__track {
+  height: 8px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.competency-progress__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #2563eb,
+    #7c3aed
+  );
+  transition: width 0.3s ease;
+}
+
+.competency-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.competency-metrics div {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.competency-metrics dt {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.competency-metrics dd {
+  margin: 4px 0 0;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.competency-focus {
+  margin-top: 16px;
+}
+
+.competency-focus > span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.competency-focus ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.competency-focus li {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .plan-panel {
+    padding: 18px;
+  }
+
+  .plan-panel__header,
+  .competency-card__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .plan-panel__count,
+  .competency-priority {
+    align-self: flex-start;
+  }
+
+  .competency-metrics {
+    grid-template-columns: 1fr;
+  }
+}

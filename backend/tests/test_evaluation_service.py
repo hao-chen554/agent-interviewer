@@ -24,7 +24,10 @@ def test_evaluate_answer_with_llm_returns_valid_evaluation() -> None:
       "score": 3,
       "strengths": ["指出了列表和元组在可变性上的区别"],
       "weaknesses": ["没有说明性能和使用场景"],
-      "suggestion": "建议补充两者的性能差异和适用场景"
+      "suggestion": "建议补充两者的性能差异和适用场景",
+      "decision": "follow_up",
+        "decision_reason": "回答缺少具体使用场景",
+        "missing_points": ["性能差异", "适用场景"]
     }
     """
 
@@ -51,5 +54,15 @@ def test_evaluate_answer_with_llm_returns_valid_evaluation() -> None:
     assert result.strengths == ["指出了列表和元组在可变性上的区别"]
     assert result.weaknesses == ["没有说明性能和使用场景"]
     assert result.suggestion == "建议补充两者的性能差异和适用场景"
+    assert result.decision.value == "follow_up"
+    assert result.decision_reason == ("回答缺少具体使用场景")
+    assert result.missing_points == [
+        "性能差异",
+        "适用场景",
+    ]
 
     client.chat.completions.create.assert_awaited_once()
+
+    request_arguments = client.chat.completions.create.await_args.kwargs
+
+    assert request_arguments["temperature"] == 0

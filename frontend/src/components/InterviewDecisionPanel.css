@@ -1,0 +1,154 @@
+.decision-panel {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #ddd6fe;
+  border-radius: 16px;
+  background: #fafaff;
+}
+
+.decision-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.decision-panel__eyebrow {
+  margin: 0 0 5px;
+  color: #7c3aed;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.decision-panel__header h3 {
+  margin: 0;
+  color: #312e81;
+  font-size: 18px;
+}
+
+.decision-score {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.decision-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.decision-card {
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.decision-card--system {
+  border-color: #bfdbfe;
+  background: #f8fbff;
+}
+
+.decision-card > span {
+  display: block;
+  margin-bottom: 9px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.decision-card p {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.decision-label {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.decision-label--follow_up {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.decision-label--next_topic {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.decision-label--complete {
+  background: #ecfdf5;
+  color: #15803d;
+}
+
+.decision-override {
+  margin: 14px 0 0;
+  padding: 12px;
+  border-left: 4px solid #f59e0b;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.decision-missing,
+.decision-suggestion {
+  margin-top: 16px;
+}
+
+.decision-missing > strong,
+.decision-suggestion > strong {
+  color: #475569;
+  font-size: 13px;
+}
+
+.decision-missing ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decision-missing li {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+.decision-suggestion {
+  padding: 14px;
+  border-radius: 10px;
+  background: #eff6ff;
+}
+
+.decision-suggestion p {
+  margin: 6px 0 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .decision-comparison {
+    grid-template-columns: 1fr;
+  }
+}

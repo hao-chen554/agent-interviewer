@@ -6,8 +6,10 @@ import {
 } from "../api/interviews";
 
 import InterviewAnswerForm from "./InterviewAnswerForm";
+import InterviewPlanPanel from "./InterviewPlanPanel";
 import InterviewReportPanel from "./InterviewReportPanel";
 import WorkflowTracePanel from "./WorkflowTracePanel";
+import InterviewDecisionPanel from "./InterviewDecisionPanel";
 
 import type {
   InterviewDifficulty,
@@ -69,6 +71,9 @@ function InterviewSessionPanel({
   const [isTraceVisible, setIsTraceVisible] =
   useState(false);
 
+  const [isPlanVisible, setIsPlanVisible] =
+  useState(true);
+
   async function handleStart() {
     setIsStarting(true);
     setStartError(null);
@@ -116,6 +121,13 @@ function InterviewSessionPanel({
     session.question_count,
   );
 
+  const latestTurn =
+  session.turns.length > 0
+    ? session.turns[
+        session.turns.length - 1
+      ]
+    : null;
+
   return (
     <section className="session-panel">
       <div className="session-panel__header">
@@ -154,6 +166,58 @@ function InterviewSessionPanel({
           <dd>{session.turns.length}</dd>
         </div>
       </dl>
+
+      {session.plan && (
+  <>
+    <div className="plan-toggle-section">
+      <div>
+        <h3>面试能力规划</h3>
+
+        <p>
+          Agent 会根据能力优先级、回答表现和
+          评估可信度调整后续问题。
+        </p>
+      </div>
+
+      <button
+        className="plan-toggle-button"
+        type="button"
+        aria-expanded={isPlanVisible}
+        aria-controls={
+          `interview-plan-${session.session_id}`
+        }
+        onClick={() => {
+          setIsPlanVisible(
+            (currentValue) => !currentValue,
+          );
+        }}
+      >
+        {isPlanVisible
+          ? "收起面试计划"
+          : "查看面试计划"}
+      </button>
+    </div>
+
+    {isPlanVisible && (
+      <div
+        id={
+          `interview-plan-${session.session_id}`
+        }
+      >
+        <InterviewPlanPanel
+          plan={session.plan}
+        />
+      </div>
+    )}
+  </>
+)}
+      {latestTurn && (
+  <InterviewDecisionPanel
+    key={latestTurn.question.question_id}
+    turn={latestTurn}
+    turnNumber={session.turns.length}
+  />
+)}
 
       {session.status === "created" && (
         <div className="start-section">

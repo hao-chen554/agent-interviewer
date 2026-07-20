@@ -17,6 +17,7 @@ def test_interview_session_model_table_definition() -> None:
         "turns",
         "created_at",
         "updated_at",
+        "plan",
     }
 
     assert table.c.session_id.primary_key is True
@@ -27,3 +28,5 @@ def test_interview_session_model_table_definition() -> None:
     assert table.c.turns.nullable is False
     assert isinstance(table.c.current_question.type, JSONB)
     assert isinstance(table.c.turns.type, JSONB)
+    assert table.c.plan.nullable is True
+    assert isinstance(table.c.plan.type, JSONB)

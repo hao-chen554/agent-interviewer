@@ -1,10 +1,13 @@
 from datetime import UTC, datetime
 from enum import StrEnum
 from uuid import UUID, uuid4
-
+from app.schemas.planning import InterviewPlan
 from pydantic import BaseModel, Field
 
-from app.schemas.evaluation import EvaluationResponse
+from app.schemas.evaluation import (
+    EvaluationDecision,
+    EvaluationResponse,
+)
 
 
 class InterviewDifficulty(StrEnum):
@@ -49,6 +52,7 @@ class QuestionGenerationResponse(BaseModel):
 
 class InterviewQuestion(BaseModel):
     question_id: UUID = Field(default_factory=uuid4)
+    competency_id: UUID | None = None
     content: str = Field(
         min_length=1,
         max_length=2000,
@@ -69,6 +73,9 @@ class InterviewTurn(BaseModel):
         description="候选人的回答",
     )
     evaluation: EvaluationResponse
+    routing_decision: EvaluationDecision = EvaluationDecision.NEXT_TOPIC
+
+    routing_reason: str = ""
 
 
 class InterviewAnswerRequest(BaseModel):
@@ -87,4 +94,7 @@ class InterviewSession(BaseModel):
     status: InterviewStatus = InterviewStatus.CREATED
     current_question: InterviewQuestion | None = None
     turns: list[InterviewTurn] = Field(default_factory=list)
+
+    plan: InterviewPlan | None = None
+
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

@@ -1,7 +1,6 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 from typing import Any
-
 from sqlalchemy import DateTime, Integer, String, Uuid, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -49,6 +48,11 @@ class InterviewSessionModel(Base):
         nullable=False,
         default=list,
         server_default=text("'[]'::jsonb"),
+    )
+
+    plan: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB,
+        nullable=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(

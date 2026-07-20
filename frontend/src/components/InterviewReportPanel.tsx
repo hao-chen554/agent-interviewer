@@ -1,4 +1,5 @@
 import type {
+  EvaluationDecision,
   InterviewDifficulty,
   InterviewReport,
 } from "../types/interview";
@@ -16,6 +17,15 @@ const difficultyLabels: Record<
   easy: "简单",
   medium: "中等",
   hard: "困难",
+};
+
+const decisionLabels: Record<
+  EvaluationDecision,
+  string
+> = {
+  follow_up: "继续追问",
+  next_topic: "切换能力主题",
+  complete: "结束面试",
 };
 
 function InterviewReportPanel({
@@ -171,6 +181,78 @@ function InterviewReportPanel({
                   </ul>
                 </section>
               </div>
+
+              <section className="turn-decision">
+  <h4>Agent 决策过程</h4>
+
+  <div className="turn-decision__grid">
+    <article>
+      <span>模型建议</span>
+
+      <strong
+        className={
+          `turn-decision__badge turn-decision__badge--${turn.model_decision}`
+        }
+      >
+        {
+          decisionLabels[
+            turn.model_decision
+          ]
+        }
+      </strong>
+
+      <p>
+        {turn.model_decision_reason ||
+          "旧记录没有保存模型决策原因"}
+      </p>
+    </article>
+
+    <article>
+      <span>系统最终决定</span>
+
+      <strong
+        className={
+          `turn-decision__badge turn-decision__badge--${turn.routing_decision}`
+        }
+      >
+        {
+          decisionLabels[
+            turn.routing_decision
+          ]
+        }
+      </strong>
+
+      <p>
+        {turn.routing_reason ||
+          "旧记录没有保存系统决策原因"}
+      </p>
+    </article>
+  </div>
+
+  {turn.model_decision !==
+    turn.routing_decision && (
+    <p className="turn-decision__override">
+      系统根据题目上限、能力覆盖和追问规则
+      覆盖了模型建议。
+    </p>
+  )}
+
+  {turn.missing_points.length > 0 && (
+    <div className="turn-decision__missing">
+      <strong>关键遗漏</strong>
+
+      <ul>
+        {turn.missing_points.map(
+          (missingPoint) => (
+            <li key={missingPoint}>
+              {missingPoint}
+            </li>
+          ),
+        )}
+      </ul>
+    </div>
+  )}
+</section>
 
               <section className="turn-suggestion">
                 <h4>改进建议</h4>

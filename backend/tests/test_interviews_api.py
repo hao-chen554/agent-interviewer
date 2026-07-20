@@ -62,6 +62,27 @@ def api_client() -> Iterator[TestClient]:
         messages = kwargs["messages"]
         system_content = messages[0]["content"]
 
+        if '"competencies"' in system_content:
+            request_payload = json.loads(messages[1]["content"])
+
+            return create_model_response(
+                {
+                    "strategy": ("优先考察 Agent 核心能力"),
+                    "competencies": [
+                        {
+                            "name": "Agent 工作流设计",
+                            "description": ("考察 Agent 工作流能力"),
+                            "focus_points": [
+                                "状态建模",
+                                "条件路由",
+                            ],
+                            "priority": 5,
+                            "target_questions": (request_payload["question_count"]),
+                        }
+                    ],
+                }
+            )
+
         if '"score"' in system_content:
             return create_model_response(
                 {
@@ -69,6 +90,9 @@ def api_client() -> Iterator[TestClient]:
                     "strengths": ["回答抓住了核心概念"],
                     "weaknesses": ["缺少更具体的案例"],
                     "suggestion": "建议补充实际项目中的使用案例",
+                    "decision": "next_topic",
+                    "decision_reason": ("回答已经覆盖当前问题的核心内容"),
+                    "missing_points": [],
                 }
             )
 
@@ -499,6 +523,23 @@ def test_get_completed_interview_report(
     assert report["weaknesses"] == ["缺少更具体的案例"]
     assert report["suggestions"] == ["建议补充实际项目中的使用案例"]
     assert len(report["turns"]) == 1
+
+    turn_report = report["turns"][0]
+
+    assert turn_report["model_decision"] == "next_topic"
+
+    assert isinstance(
+        turn_report["model_decision_reason"],
+        str,
+    )
+
+    assert turn_report["routing_decision"] == "complete"
+
+    assert turn_report["routing_reason"]
+
+    assert turn_report["missing_points"] == []
+
+    assert turn_report["competency_id"] is not None
 
 
 def test_get_report_before_completion_returns_409(

@@ -242,9 +242,64 @@
   outline-offset: 2px;
 }
 
+.plan-toggle-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.plan-toggle-section h3 {
+  margin: 0;
+  color: #334155;
+  font-size: 17px;
+}
+
+.plan-toggle-section p {
+  max-width: 560px;
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.plan-toggle-button {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: 1px solid #93c5fd;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.plan-toggle-button:hover {
+  border-color: #60a5fa;
+  background: #dbeafe;
+}
+
+.plan-toggle-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.2);
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   .session-panel {
     padding: 20px;
+  }
+
+    .plan-toggle-section {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .plan-toggle-button {
+    width: 100%;
   }
 
   .session-panel__header,

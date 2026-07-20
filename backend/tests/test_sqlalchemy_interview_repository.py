@@ -1,7 +1,10 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
-
+from app.schemas.planning import (
+    InterviewCompetency,
+    InterviewPlan,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.interview import InterviewSessionModel
@@ -38,11 +41,26 @@ def test_save_new_interview_session() -> None:
     async def run_test() -> None:
         database_session = create_database_session_mock()
         database_session.get.return_value = None
-
         repository = SQLAlchemyInterviewRepository(
             database_session,
         )
         session = create_test_session()
+        competency = InterviewCompetency(
+            name="Agent 工作流设计",
+            description="考察有状态工作流设计能力",
+            focus_points=[
+                "状态建模",
+                "条件路由",
+            ],
+            priority=5,
+            target_questions=2,
+        )
+
+        session.plan = InterviewPlan(
+            strategy="优先考察 Agent 核心能力",
+            competencies=[competency],
+            current_competency_id=(competency.competency_id),
+        )
 
         saved_session = await repository.save(session)
 
@@ -51,7 +69,11 @@ def test_save_new_interview_session() -> None:
         database_session.refresh.assert_awaited_once()
 
         record = database_session.add.call_args.args[0]
-
+        assert record.plan is not None
+        assert record.plan["strategy"] == ("优先考察 Agent 核心能力")
+        assert len(record.plan["competencies"]) == 1
+        assert record.plan["competencies"][0]["name"] == "Agent 工作流设计"
+        assert saved_session.plan == session.plan
         assert isinstance(record, InterviewSessionModel)
         assert record.session_id == session.session_id
         assert record.status == InterviewStatus.CREATED.value

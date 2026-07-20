@@ -24,7 +24,10 @@ def api_client() -> Iterator[tuple[TestClient, MagicMock]]:
             "score": 4,
             "strengths": ["准确说明了列表和元组的可变性差异"],
             "weaknesses": ["没有说明两者的适用场景"],
-            "suggestion": "可以补充性能特点和实际使用场景",
+            "suggestion": ("可以补充性能特点和实际使用场景"),
+            "decision": "next_topic",
+            "decision_reason": ("回答已经覆盖当前问题的核心内容"),
+            "missing_points": [],
         },
         ensure_ascii=False,
     )
@@ -70,6 +73,12 @@ def test_evaluate_answer_returns_structured_response(
     assert isinstance(response_data["strengths"], list)
     assert isinstance(response_data["weaknesses"], list)
     assert isinstance(response_data["suggestion"], str)
+    assert response_data["decision"] == "next_topic"
+    assert isinstance(
+        response_data["decision_reason"],
+        str,
+    )
+    assert response_data["missing_points"] == []
 
 
 def test_evaluate_answer_rejects_empty_answer(

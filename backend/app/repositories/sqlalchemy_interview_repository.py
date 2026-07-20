@@ -30,6 +30,9 @@ class SQLAlchemyInterviewRepository:
         )
 
         turns = [turn.model_dump(mode="json") for turn in session.turns]
+        plan = (
+            session.plan.model_dump(mode="json") if session.plan is not None else None
+        )
 
         if record is None:
             record = InterviewSessionModel(
@@ -41,6 +44,7 @@ class SQLAlchemyInterviewRepository:
                 current_question=current_question,
                 turns=turns,
                 created_at=session.created_at,
+                plan=plan,
             )
 
             self._database_session.add(record)
@@ -51,6 +55,7 @@ class SQLAlchemyInterviewRepository:
             record.status = session.status.value
             record.current_question = current_question
             record.turns = turns
+            record.plan = plan
 
         try:
             await self._database_session.commit()
@@ -107,6 +112,7 @@ class SQLAlchemyInterviewRepository:
                 "status": record.status,
                 "current_question": record.current_question,
                 "turns": record.turns,
+                "plan": record.plan,
                 "created_at": record.created_at,
             }
         )

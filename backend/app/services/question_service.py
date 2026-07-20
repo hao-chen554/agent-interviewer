@@ -6,6 +6,9 @@ from openai import (
     APITimeoutError,
     AsyncOpenAI,
 )
+from app.schemas.evaluation import (
+    EvaluationDecision,
+)
 from pydantic import ValidationError
 
 from app.core.config import Settings
@@ -20,17 +23,25 @@ from app.schemas.interview import (
 SYSTEM_PROMPT = """
 你是一名严谨的计算机技术面试官。
 
-请根据候选人的目标岗位和面试难度生成一道技术面试题。
+请根据岗位、难度、当前能力规划和上一轮评价，
+生成一道技术面试题。
 
 要求：
 1. 一次只生成一道题。
-2. 问题必须与目标岗位相关。
-3. 问题难度必须符合用户指定的难度。
-4. 不要重复已经问过的问题。
-5. 不要在问题中给出答案。
-6. 只输出合法的 JSON，不要输出 Markdown 或额外说明。
+2. 如果提供 current_competency，问题必须考察
+   该能力及其 focus_points。
+3. 如果 follow_up_context 不为 null，必须针对
+   missing_points 生成追问。
+4. 追问应该结合候选人的 previous_answer，
+   不能只是重复 original_question。
+5. 如果 follow_up_context 为 null，则生成当前
+   能力下的一道普通新问题。
+6. 不要重复 previous_questions 中的问题。
+7. 不要在问题中给出答案。
+8. 问题必须符合用户指定的难度。
+9. 只输出合法 JSON，不要输出 Markdown。
 
-请严格按照下面的 JSON 格式输出：
+输出格式：
 {
   "content": "面试问题正文",
   "topic": "问题考察的技术主题"
@@ -43,11 +54,48 @@ async def generate_interview_question(
     client: AsyncOpenAI,
     settings: Settings,
 ) -> InterviewQuestion:
+    current_competency = None
+
+    if session.plan is not None and session.plan.current_competency_id is not None:
+        current_competency = next(
+            (
+                competency
+                for competency in session.plan.competencies
+                if competency.competency_id == (session.plan.current_competency_id)
+            ),
+            None,
+        )
+    current_competency_payload = (
+        {
+            "name": current_competency.name,
+            "description": (current_competency.description),
+            "focus_points": (current_competency.focus_points),
+            "priority": (current_competency.priority),
+        }
+        if current_competency is not None
+        else None
+    )
+
+    follow_up_context = None
+
+    if session.turns:
+        latest_turn = session.turns[-1]
+
+        if latest_turn.routing_decision == EvaluationDecision.FOLLOW_UP:
+            follow_up_context = {
+                "original_question": (latest_turn.question.content),
+                "previous_answer": (latest_turn.answer),
+                "missing_points": (latest_turn.evaluation.missing_points),
+                "decision_reason": (latest_turn.routing_reason),
+            }
+
     user_content = json.dumps(
         {
-            "target_position": session.target_position,
-            "difficulty": session.difficulty.value,
+            "target_position": (session.target_position),
+            "difficulty": (session.difficulty.value),
+            "current_competency": (current_competency_payload),
             "previous_questions": [turn.question.content for turn in session.turns],
+            "follow_up_context": follow_up_context,
         },
         ensure_ascii=False,
     )
@@ -98,6 +146,9 @@ async def generate_interview_question(
         raise ModelResponseError("模型返回了无法解析的面试问题") from exc
 
     return InterviewQuestion(
+        competency_id=(
+            current_competency.competency_id if current_competency is not None else None
+        ),
         content=generated_question.content,
         topic=generated_question.topic,
     )

@@ -8,15 +8,24 @@ export type InterviewStatus =
   | "in_progress"
   | "completed";
 
+export type EvaluationDecision =
+  | "follow_up"
+  | "next_topic"
+  | "complete";
+
 export interface Evaluation {
   score: number;
   strengths: string[];
   weaknesses: string[];
   suggestion: string;
+  decision: EvaluationDecision;
+  decision_reason: string;
+  missing_points: string[];
 }
 
 export interface InterviewQuestion {
   question_id: string;
+  competency_id: string | null;
   content: string;
   topic: string;
 }
@@ -25,6 +34,8 @@ export interface InterviewTurn {
   question: InterviewQuestion;
   answer: string;
   evaluation: Evaluation;
+  routing_decision: EvaluationDecision;
+  routing_reason: string;
 }
 
 export interface InterviewSession {
@@ -35,6 +46,7 @@ export interface InterviewSession {
   status: InterviewStatus;
   current_question: InterviewQuestion | null;
   turns: InterviewTurn[];
+  plan: InterviewPlan | null;
   created_at: string;
 }
 
@@ -76,6 +88,7 @@ export type InterviewStreamEvent =
 
 export interface InterviewTurnReport {
   question_id: string;
+  competency_id: string | null;
   question: string;
   topic: string;
   answer: string;
@@ -83,6 +96,11 @@ export interface InterviewTurnReport {
   strengths: string[];
   weaknesses: string[];
   suggestion: string;
+  model_decision: EvaluationDecision;
+  model_decision_reason: string;
+  routing_decision: EvaluationDecision;
+  routing_reason: string;
+  missing_points: string[];
 }
 
 export interface InterviewReport {
@@ -96,6 +114,24 @@ export interface InterviewReport {
   weaknesses: string[];
   suggestions: string[];
   turns: InterviewTurnReport[];
+}
+
+export interface InterviewCompetency {
+  competency_id: string;
+  name: string;
+  description: string;
+  focus_points: string[];
+  priority: number;
+  target_questions: number;
+  completed_questions: number;
+  average_score: number | null;
+  confidence: number;
+}
+
+export interface InterviewPlan {
+  strategy: string;
+  competencies: InterviewCompetency[];
+  current_competency_id: string | null;
 }
 
 export interface WorkflowCheckpoint {
